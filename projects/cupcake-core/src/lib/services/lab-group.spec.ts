@@ -217,6 +217,20 @@ describe('LabGroupService', () => {
       expect(req.request.body).toEqual({ user_id: userId });
       req.flush(mockResponse);
     });
+
+    it('should add a member straight away', (done) => {
+      const mockResponse = { message: 'Successfully added colleague to Proteomics core' };
+
+      service.addMemberToLabGroup(1, 5).subscribe(response => {
+        expect(response).toEqual(mockResponse);
+        done();
+      });
+
+      const req = httpMock.expectOne(`${mockConfig.apiUrl}/lab-groups/1/add_member/`);
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({ user_id: 5 });
+      req.flush(mockResponse);
+    });
   });
 
   describe('Lab Group Invitations', () => {

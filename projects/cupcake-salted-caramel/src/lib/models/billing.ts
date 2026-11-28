@@ -1,5 +1,5 @@
 import { BaseTimestampedModel, UserBasic } from './base';
-import { BillingUnit, BillingStatus } from './enums';
+import { BillableKind, BillingUnit, BillingStatus } from './enums';
 
 export interface ServiceTier extends BaseTimestampedModel {
   id: number;
@@ -20,9 +20,11 @@ export interface BillableItemType extends BaseTimestampedModel {
   id: number;
   name: string;
   description?: string;
-  contentType: number;
-  contentTypeDisplay?: string;
-  appLabel?: string;
+  kind: BillableKind | '';
+  kindDisplay?: string;
+  contentType?: number | null;
+  contentTypeDisplay?: string | null;
+  appLabel?: string | null;
   defaultBillingUnit: BillingUnit;
   defaultBillingUnitDisplay?: string;
   requiresApproval: boolean;
@@ -142,7 +144,7 @@ export interface ServiceTierUpdateRequest {
 export interface BillableItemTypeCreateRequest {
   name: string;
   description?: string;
-  contentType: number;
+  kind: BillableKind;
   defaultBillingUnit?: BillingUnit;
   requiresApproval?: boolean;
   isActive?: boolean;
@@ -151,6 +153,7 @@ export interface BillableItemTypeCreateRequest {
 export interface BillableItemTypeUpdateRequest {
   name?: string;
   description?: string;
+  kind?: BillableKind;
   defaultBillingUnit?: BillingUnit;
   requiresApproval?: boolean;
   isActive?: boolean;

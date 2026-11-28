@@ -103,3 +103,9 @@ export interface MessageSearchRequest {
   dateTo?: string;
   includeDeleted?: boolean;
 }
+export interface UserBlock {
+  id: number;
+  blocked: number;
+  blockedUsername: string;
+  createdAt: string;
+}

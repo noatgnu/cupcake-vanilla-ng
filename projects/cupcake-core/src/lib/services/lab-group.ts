@@ -92,6 +92,13 @@ export class LabGroupService extends BaseApiService {
   }
 
   /**
+   * Add a user to a lab group straight away, without an invitation (staff only)
+   */
+  addMemberToLabGroup(id: number, userId: number): Observable<{message: string}> {
+    return this.post<{message: string}>(`${this.apiUrl}/lab-groups/${id}/add_member/`, { userId });
+  }
+
+  /**
    * Check if a user is a member of a lab group
    * @param id Lab group ID
    * @param userId User ID to check (optional, defaults to current user)
