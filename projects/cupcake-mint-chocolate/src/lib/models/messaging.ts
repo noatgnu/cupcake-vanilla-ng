@@ -37,6 +37,7 @@ export interface MessageThread extends BaseTimestampedModel {
   creatorDetails?: UserBasic;
   participantsCount: number;
   messagesCount: number;
+  unreadCount: number;
   participantsList?: ThreadParticipant[];
   relatedObjectType?: string;
   relatedObjectApp?: string;
