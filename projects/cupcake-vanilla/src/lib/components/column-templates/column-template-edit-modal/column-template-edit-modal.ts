@@ -50,7 +50,7 @@ export class ColumnTemplateEditModal implements OnInit {
     this.editForm = this.fb.group({
       name: ['', [Validators.required, Validators.minLength(3)]],
       description: [''],
-      columnName: ['', [Validators.required, Validators.pattern(/^[a-zA-Z_][a-zA-Z0-9_]*$/)]],
+      columnName: ['', [Validators.required, Validators.pattern(/^[^\[\]\s][^\[\]]*(\[[^\[\]]+\])?$/)]],
       columnType: ['text', Validators.required],
       defaultValue: [''],
       defaultPosition: [0, [Validators.min(0)]],
@@ -261,7 +261,7 @@ export class ColumnTemplateEditModal implements OnInit {
     if (control?.errors && control.touched) {
       if (control.errors['required']) return `${fieldName} is required`;
       if (control.errors['minlength']) return `${fieldName} must be at least ${control.errors['minlength'].requiredLength} characters`;
-      if (control.errors['pattern']) return `${fieldName} must be a valid identifier (letters, numbers, underscore)`;
+      if (control.errors['pattern']) return `${fieldName} must be an SDRF column name, such as characteristics[organism] or source name`;
       if (control.errors['min']) return `${fieldName} must be at least ${control.errors['min'].min}`;
     }
     return '';

@@ -86,4 +86,18 @@ describe('ColumnTemplateEditModal ontology types', () => {
     expect(component.editForm.get('ontologyType')?.value).toBe('ms_unique_vocabularies__3');
     expect(component.editForm.get('customOntologyFilters')?.value).toEqual({ ms_unique_vocabularies: { term_type: 'instrument' } });
   });
+
+  it('accepts SDRF column names and refuses malformed ones', () => {
+    const fixture = TestBed.createComponent(ColumnTemplateEditModal);
+    fixture.detectChanges();
+    const columnName = fixture.componentInstance.editForm.get('columnName')!;
+    for (const name of ['characteristics[organism part]', 'comment[data file]', 'source name', 'assay name']) {
+      columnName.setValue(name);
+      expect(columnName.valid).withContext(name).toBeTrue();
+    }
+    for (const name of ['characteristics[organism', 'comment[]', '[organism]', 'a[b][c]']) {
+      columnName.setValue(name);
+      expect(columnName.hasError('pattern')).withContext(name).toBeTrue();
+    }
+  });
 });
