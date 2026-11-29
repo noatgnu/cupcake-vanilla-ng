@@ -518,6 +518,9 @@ export class MetadataTableDetails implements OnInit, OnDestroy {
         backdrop: 'static'
       });
 
+      if (table.labGroup) {
+        modalRef.componentInstance.contextLabGroup = { id: table.labGroup, name: table.labGroupName || 'This lab group' };
+      }
       modalRef.result.then((options: ExcelExportOptions) => {
         this.performExcelExport(table, options);
       }).catch(() => {
@@ -899,6 +902,8 @@ export class MetadataTableDetails implements OnInit, OnDestroy {
       currentValue: column.value,
       context: 'table',
       tableId: table.id,
+      labGroupId: table.labGroup,
+      labGroupName: table.labGroupName,
       enableMultiSampleEdit: true,
       sampleData: sampleData,
       maxSampleCount: table.sampleCount,
@@ -1136,6 +1141,8 @@ export class MetadataTableDetails implements OnInit, OnDestroy {
       currentValue: poolColumn.value,
       context: 'pool',
       tableId: table.id,
+      labGroupId: table.labGroup,
+      labGroupName: table.labGroupName,
       poolId: pool.id,
       inputType: poolColumnConfig?.inputType,
       units: poolColumnConfig?.units
@@ -1190,6 +1197,8 @@ export class MetadataTableDetails implements OnInit, OnDestroy {
       currentValue: currentValue,
       context: 'table',
       tableId: table.id,
+      labGroupId: table.labGroup,
+      labGroupName: table.labGroupName,
       inputType: sampleColumnConfig?.inputType,
       units: sampleColumnConfig?.units
     };

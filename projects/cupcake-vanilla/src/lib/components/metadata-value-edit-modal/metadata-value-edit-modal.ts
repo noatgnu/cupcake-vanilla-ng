@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, signal, Signal, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, signal, computed, Signal, inject, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -32,6 +32,16 @@ export interface MetadataValueEditConfig {
   validators?: ColumnValidator[];
   units?: string[];
   possibleDefaultValues?: (string | number)[];
+  labGroupId?: number;
+  labGroupName?: string;
+}
+
+/**
+ * Favourites without those whose value is already offered by an earlier, more personal list.
+ */
+export function withoutValuesIn(favourites: FavouriteMetadataOption[], ...earlier: FavouriteMetadataOption[][]): FavouriteMetadataOption[] {
+  const taken = new Set(earlier.flat().map(favourite => favourite.value));
+  return favourites.filter(favourite => !taken.has(favourite.value));
 }
 
 @Component({
@@ -67,8 +77,15 @@ export class MetadataValueEditModal implements OnInit {
 
   isLoadingFavorites = signal(false);
   userFavorites = signal<FavouriteMetadataOption[]>([]);
-  labGroupFavorites = signal<FavouriteMetadataOption[]>([]);
-  globalFavorites = signal<FavouriteMetadataOption[]>([]);
+  loadedLabGroupFavorites = signal<FavouriteMetadataOption[]>([]);
+  loadedGlobalFavorites = signal<FavouriteMetadataOption[]>([]);
+  labGroupFavorites = computed(() => withoutValuesIn(this.loadedLabGroupFavorites(), this.userFavorites()));
+  globalFavorites = computed(() =>
+    withoutValuesIn(this.loadedGlobalFavorites(), this.userFavorites(), this.loadedLabGroupFavorites()));
+  labGroupChoices = signal<{ id: number; name: string }[]>([]);
+  selectedLabGroupId = signal<number | null>(null);
+  selectedLabGroupName = computed(() =>
+    this.labGroupChoices().find(group => group.id === this.selectedLabGroupId())?.name ?? 'the lab group');
   selectedFavorite = signal<FavouriteMetadataOption | null>(null);
 
   currentUser = signal<User | null>(null);
@@ -380,35 +397,19 @@ export class MetadataValueEditModal implements OnInit {
       });
     }
 
-    // Load lab group favorites - load for first lab group if user has any
-    const userLabGroups = this.userLabGroups();
-    if (userLabGroups.length > 0) {
-      this.favouriteMetadataOptionService.getFavouriteMetadataOptions({
-        ...baseQueryParams,
-        labGroupId: userLabGroups[0] // Use first lab group for now
-      }).subscribe({
-        next: (response) => {
-          this.labGroupFavorites.set(response.results);
-        },
-        error: () => this.labGroupFavorites.set([])
-      });
-    } else {
-      this.labGroupFavorites.set([]);
-    }
-
     // Load global favorites
     this.favouriteMetadataOptionService.getFavouriteMetadataOptions({
       ...baseQueryParams,
       isGlobal: true
     }).subscribe({
       next: (response) => {
-        this.globalFavorites.set(response.results);
+        this.loadedGlobalFavorites.set(response.results);
         this.isLoadingFavorites.set(false);
         // Set initial active tab based on available favorites
         this.setInitialActiveFavoritesTab();
       },
       error: () => {
-        this.globalFavorites.set([]);
+        this.loadedGlobalFavorites.set([]);
         this.isLoadingFavorites.set(false);
         // Set initial active tab based on available favorites
         this.setInitialActiveFavoritesTab();
@@ -475,7 +476,7 @@ export class MetadataValueEditModal implements OnInit {
       displayValue: value,
       isGlobal: scope === 'global',
       user: scope === 'user' ? this.currentUser()?.id : undefined,
-      labGroup: scope === 'lab_group' ? this.userLabGroups()[0] || undefined : undefined
+      labGroup: scope === 'lab_group' ? this.selectedLabGroupId() ?? undefined : undefined
     };
 
     this.favouriteMetadataOptionService.createFavouriteMetadataOption(newFavorite).subscribe({
@@ -484,9 +485,9 @@ export class MetadataValueEditModal implements OnInit {
         if (scope === 'user') {
           this.userFavorites.set([...this.userFavorites(), created]);
         } else if (scope === 'lab_group') {
-          this.labGroupFavorites.set([...this.labGroupFavorites(), created]);
+          this.loadedLabGroupFavorites.set([...this.loadedLabGroupFavorites(), created]);
         } else {
-          this.globalFavorites.set([...this.globalFavorites(), created]);
+          this.loadedGlobalFavorites.set([...this.loadedGlobalFavorites(), created]);
         }
       },
       error: () => {}
@@ -495,7 +496,7 @@ export class MetadataValueEditModal implements OnInit {
 
   get hasFavorites(): boolean {
     return this.userFavorites().length > 0 ||
-           this.labGroupFavorites().length > 0 ||
+           this.labGroupChoices().length > 0 ||
            this.globalFavorites().length > 0;
   }
 
@@ -535,17 +536,42 @@ export class MetadataValueEditModal implements OnInit {
     return '';
   }
 
+  /**
+   * Load the user's lab groups and offer them with the context group, which is chosen first when there is one.
+   */
   loadUserLabGroups(): void {
-    // Load user's lab groups
+    const context = this.config?.labGroupId
+      ? [{ id: this.config.labGroupId, name: this.config.labGroupName || 'This lab group' }]
+      : [];
     this.labGroupService.getMyLabGroups({ limit: 10 }).subscribe({
       next: (response) => {
-        const labGroupIds = response.results.map(group => group.id!);
-        this.userLabGroups.set(labGroupIds);
+        const mine = response.results.map(group => ({ id: group.id!, name: group.name }));
+        this.userLabGroups.set(mine.map(group => group.id));
+        this.labGroupChoices.set([...context, ...mine.filter(group => group.id !== this.config?.labGroupId)]);
+        this.selectLabGroup(context[0]?.id ?? mine[0]?.id ?? null);
       },
       error: () => {
         this.userLabGroups.set([]);
+        this.labGroupChoices.set(context);
+        this.selectLabGroup(context[0]?.id ?? null);
       }
     });
+  }
+
+  /**
+   * Show the favourites of a lab group.
+   */
+  selectLabGroup(id: number | null): void {
+    this.selectedLabGroupId.set(id);
+    if (id === null || !this.config?.columnName) {
+      this.loadedLabGroupFavorites.set([]);
+      return;
+    }
+    this.favouriteMetadataOptionService.getFavouriteMetadataOptions({ name: this.config.columnName, labGroupId: id, limit: 10 })
+      .subscribe({
+        next: (response) => this.loadedLabGroupFavorites.set(response.results),
+        error: () => this.loadedLabGroupFavorites.set([])
+      });
   }
 
   // SDRF Special Syntax Methods

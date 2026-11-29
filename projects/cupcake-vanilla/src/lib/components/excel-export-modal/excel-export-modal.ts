@@ -24,7 +24,8 @@ export class ExcelExportModalComponent implements OnInit {
 
   // State
   isLoadingLabGroups = signal(false);
-  availableLabGroups = signal<LabGroup[]>([]);
+  availableLabGroups = signal<Pick<LabGroup, 'id' | 'name' | 'description'>[]>([]);
+  contextLabGroup: { id: number; name: string } | null = null;
   
   // Form data
   includeLabGroups = signal<'none' | 'selected' | 'all'>('none');
@@ -41,6 +42,10 @@ export class ExcelExportModalComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    if (this.contextLabGroup) {
+      this.includeLabGroups.set('selected');
+      this.selectedLabGroupIds.set([this.contextLabGroup.id]);
+    }
     this.loadLabGroups();
   }
 
@@ -48,11 +53,16 @@ export class ExcelExportModalComponent implements OnInit {
     this.isLoadingLabGroups.set(true);
     this.labGroupService.getMyLabGroups().subscribe({
       next: (response) => {
-        this.availableLabGroups.set(response.results || []);
+        const mine = response.results || [];
+        const context = this.contextLabGroup;
+        this.availableLabGroups.set(context && !mine.some(group => group.id === context.id)
+          ? [{ id: context.id, name: context.name }, ...mine]
+          : mine);
         this.isLoadingLabGroups.set(false);
       },
       error: (error) => {
         console.error('Error loading lab groups:', error);
+        this.availableLabGroups.set(this.contextLabGroup ? [{ id: this.contextLabGroup.id, name: this.contextLabGroup.name }] : []);
         this.isLoadingLabGroups.set(false);
       }
     });

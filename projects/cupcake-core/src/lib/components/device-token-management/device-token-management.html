@@ -75,7 +75,7 @@
   <div class="modal-body">
     @if (newTokenValue()) {
       <div class="alert alert-success py-2">
-        <div class="small fw-semibold mb-1">Token created — copy it now, it will not be shown again.</div>
+        <div class="small fw-semibold mb-1">Token created. Copy it now: it will not be shown again.</div>
         <div class="d-flex align-items-center gap-2">
           <code class="flex-grow-1 text-break small" data-secret>{{ newTokenValue() }}</code>
           <button class="btn btn-sm btn-outline-success flex-shrink-0" (click)="copyToken(newTokenValue()!)">
@@ -121,7 +121,7 @@
   </div>
   <div class="modal-body">
     <div class="alert alert-warning py-2">
-      <div class="small fw-semibold mb-1">New token value — copy it now, it will not be shown again.</div>
+      <div class="small fw-semibold mb-1">New token value. Copy it now: it will not be shown again.</div>
       <div class="d-flex align-items-center gap-2">
         <code class="flex-grow-1 text-break small" data-secret>{{ newTokenValue() }}</code>
         <button class="btn btn-sm btn-outline-warning flex-shrink-0" (click)="copyToken(newTokenValue()!)">

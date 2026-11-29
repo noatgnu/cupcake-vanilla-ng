@@ -4,8 +4,8 @@ import { FormBuilder } from '@angular/forms';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { AuthService, LabGroupService } from '@noatgnu/cupcake-core';
 import { Subject, of } from 'rxjs';
-import { MetadataValueEditModal, MetadataValueEditConfig } from './metadata-value-edit-modal';
-import { ExternalVocabularyUpdatedMessage, OntologySuggestion } from '../../models';
+import { MetadataValueEditModal, MetadataValueEditConfig, withoutValuesIn } from './metadata-value-edit-modal';
+import { ExternalVocabularyUpdatedMessage, FavouriteMetadataOption, OntologySuggestion } from '../../models';
 import {
   FavouriteMetadataOptionService,
   MetadataColumnService,
@@ -113,5 +113,76 @@ describe('MetadataValueEditModal external vocabulary refresh', () => {
 
     expect(columnService.getOntologySuggestions).toHaveBeenCalledTimes(1);
     subscription.unsubscribe();
+  });
+});
+
+describe('MetadataValueEditModal lab group favourites', () => {
+  const favourite = (id: number, displayValue: string, value: string) =>
+    ({ id, name: 'organism', type: 'characteristics', value, displayValue } as FavouriteMetadataOption);
+
+  let favourites: jasmine.SpyObj<FavouriteMetadataOptionService>;
+  let labGroups: jasmine.SpyObj<LabGroupService>;
+  let modal: MetadataValueEditModal;
+
+  beforeEach(() => {
+    favourites = jasmine.createSpyObj('FavouriteMetadataOptionService', ['getFavouriteMetadataOptions']);
+    favourites.getFavouriteMetadataOptions.and.callFake((params: any) => of({
+      count: 1, next: null, previous: null,
+      results: [favourite(params.labGroupId, `group ${params.labGroupId}`, `value ${params.labGroupId}`)]
+    } as any));
+    labGroups = jasmine.createSpyObj('LabGroupService', ['getMyLabGroups']);
+    labGroups.getMyLabGroups.and.returnValue(of({ count: 2, next: null, previous: null,
+      results: [{ id: 1, name: 'Imaging core' }, { id: 7, name: 'Proteomics core' }] } as any));
+    const ontologySearch = jasmine.createSpyObj('OntologySearchService', ['vocabularyUpdates']);
+    ontologySearch.vocabularyUpdates.and.returnValue(new Subject().asObservable());
+    modal = runInInjectionContext(TestBed.inject(EnvironmentInjector), () => new MetadataValueEditModal(
+      new FormBuilder(),
+      {} as NgbActiveModal,
+      {} as AuthService,
+      favourites,
+      {} as MetadataColumnService,
+      {} as MetadataColumnTemplateService,
+      labGroups,
+      ontologySearch as OntologySearchService
+    ));
+  });
+
+  it('should show the context lab group first and select it', () => {
+    modal.config = { columnName: 'organism', columnType: 'characteristics', context: 'table',
+      labGroupId: 7, labGroupName: 'Proteomics core' } as MetadataValueEditConfig;
+    modal.loadUserLabGroups();
+    expect(modal.labGroupChoices().map(group => group.id)).toEqual([7, 1]);
+    expect(modal.selectedLabGroupId()).toBe(7);
+    expect(modal.labGroupFavorites().map(item => item.displayValue)).toEqual(['group 7']);
+  });
+
+  it('should offer a processing lab group the user is not part of', () => {
+    modal.config = { columnName: 'organism', columnType: 'characteristics', context: 'table',
+      labGroupId: 42, labGroupName: 'Mass spectrometry facility' } as MetadataValueEditConfig;
+    modal.loadUserLabGroups();
+    expect(modal.labGroupChoices().map(group => group.name)).toEqual(['Mass spectrometry facility', 'Imaging core', 'Proteomics core']);
+    expect(modal.selectedLabGroupId()).toBe(42);
+  });
+
+  it('should default to the first of the user\'s groups without a context and switch on selection', () => {
+    modal.config = { columnName: 'organism', columnType: 'characteristics', context: 'table' } as MetadataValueEditConfig;
+    modal.loadUserLabGroups();
+    expect(modal.selectedLabGroupId()).toBe(1);
+    modal.selectLabGroup(7);
+    expect(modal.selectedLabGroupName()).toBe('Proteomics core');
+    expect(modal.labGroupFavorites().map(item => item.displayValue)).toEqual(['group 7']);
+  });
+
+  it('should show a value once, at its most personal level', () => {
+    modal.userFavorites.set([favourite(1, 'human', 'homo sapiens')]);
+    modal.loadedLabGroupFavorites.set([favourite(2, 'Human', 'homo sapiens'), favourite(3, 'mouse', 'mus musculus')]);
+    modal.loadedGlobalFavorites.set([favourite(4, 'mouse', 'mus musculus'), favourite(5, 'rat', 'rattus norvegicus')]);
+    expect(modal.labGroupFavorites().map(item => item.id)).toEqual([3]);
+    expect(modal.globalFavorites().map(item => item.id)).toEqual([5]);
+  });
+
+  it('should drop values already offered by earlier lists', () => {
+    expect(withoutValuesIn([favourite(1, 'a', 'x'), favourite(2, 'b', 'y')], [favourite(3, 'c', 'x')]).map(item => item.id))
+      .toEqual([2]);
   });
 });

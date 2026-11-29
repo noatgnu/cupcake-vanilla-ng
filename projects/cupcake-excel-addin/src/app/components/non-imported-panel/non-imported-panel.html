@@ -49,7 +49,7 @@
         class="form-select form-select-sm"
         [ngModel]="schemaContext.selectedTableTemplate()?.id ?? ''"
         (ngModelChange)="schemaContext.setTableTemplate($event || null)">
-        <option value="">— use schema only —</option>
+        <option value="">Use schema only</option>
         @for (tpl of schemaContext.availableTableTemplates(); track tpl.id) {
           <option [value]="tpl.id">{{ tpl.name }}</option>
         }
