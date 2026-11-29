@@ -4,9 +4,9 @@ import { NgbActiveModal, NgbModule } from '@ng-bootstrap/ng-bootstrap';
 
 export interface ValidationResults {
   success: boolean;
-  metadata_table_id: number;
-  metadata_table_name: string;
-  validation_timestamp: string;
+  metadataTableId: number;
+  metadataTableName: string;
+  validationTimestamp: string;
   errors: string[];
   warnings: string[];
 }

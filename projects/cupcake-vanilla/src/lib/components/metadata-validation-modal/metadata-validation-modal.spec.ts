@@ -1,3 +1,10 @@
+import { TestBed } from '@angular/core/testing';
+import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { of, throwError } from 'rxjs';
+import { ToastService } from '@noatgnu/cupcake-core';
+import { MetadataValidationModal } from './metadata-validation-modal';
+import { AsyncValidationService } from '../../services/async-validation';
+import { AsyncTaskUIService } from '../async-task-ui';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { signal, WritableSignal } from '@angular/core';
 
@@ -117,3 +124,38 @@ describe('MetadataValidationModal', () => {
     expect(validationError()).toBe('Test error message');
   });
 });
+
+describe('MetadataValidationModal choosing schemas', () => {
+  function open(schemas: () => any) {
+    const toast = jasmine.createSpyObj('ToastService', ['error', 'success', 'info']);
+    TestBed.configureTestingModule({
+      imports: [MetadataValidationModal],
+      providers: [
+        { provide: NgbActiveModal, useValue: jasmine.createSpyObj('NgbActiveModal', ['close', 'dismiss']) },
+        { provide: AsyncValidationService, useValue: { getAvailableSchemas: schemas } },
+        { provide: AsyncTaskUIService, useValue: {} },
+        { provide: ToastService, useValue: toast }
+      ]
+    });
+    const fixture = TestBed.createComponent(MetadataValidationModal);
+    fixture.componentInstance.config = { metadataTableId: 7, metadataTableName: 'HEp-3 dormancy' } as any;
+    fixture.detectChanges();
+    return { component: fixture.componentInstance, toast };
+  }
+
+  it('starts with the MS proteomics schema when it is available', () => {
+    const { component } = open(() => of([
+      { name: 'ms-proteomics', displayName: 'ms proteomics', description: '', columnCount: 40 },
+      { name: 'human', displayName: 'human', description: '', columnCount: 30 }
+    ]));
+    expect([...component.selectedSchemas()]).toEqual(['ms-proteomics']);
+  });
+
+  it('offers no made-up schemas when the schemas cannot be loaded', () => {
+    const { component, toast } = open(() => throwError(() => new Error('offline')));
+    expect(component.availableSchemas()).toEqual([]);
+    expect(component.selectedSchemas().size).toBe(0);
+    expect(toast.error).toHaveBeenCalled();
+  });
+});
+

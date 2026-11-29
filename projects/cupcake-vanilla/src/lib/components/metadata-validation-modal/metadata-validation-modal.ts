@@ -32,7 +32,7 @@ export class MetadataValidationModal implements OnInit {
   isLoadingSchemas = signal(false);
   validationError = signal<string | null>(null);
   availableSchemas = signal<ValidationSchema[]>([]);
-  selectedSchemas = signal<Set<string>>(new Set(['default']));
+  selectedSchemas = signal<Set<string>>(new Set());
 
   validationForm = this.fb.group({
     validate_sdrf_format: [true],
@@ -54,15 +54,15 @@ export class MetadataValidationModal implements OnInit {
     this.asyncValidationService.getAvailableSchemas().subscribe({
       next: (schemas) => {
         this.availableSchemas.set(schemas);
+        if (this.selectedSchemas().size === 0 && schemas.some(schema => schema.name === 'ms-proteomics')) {
+          this.selectedSchemas.set(new Set(['ms-proteomics']));
+        }
         this.isLoadingSchemas.set(false);
       },
-      error: (error) => {
-        console.error('Failed to load schemas:', error);
+      error: () => {
         this.isLoadingSchemas.set(false);
-        this.availableSchemas.set([
-          { name: 'default', displayName: 'Default', description: 'Standard proteomics schema', columnCount: 0 },
-          { name: 'minimum', displayName: 'Minimum', description: 'Minimum required columns', columnCount: 0 }
-        ]);
+        this.availableSchemas.set([]);
+        this.toastService.error('Could not load the validation schemas');
       }
     });
   }
