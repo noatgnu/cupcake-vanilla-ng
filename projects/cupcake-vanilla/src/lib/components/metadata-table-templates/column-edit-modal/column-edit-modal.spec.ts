@@ -75,3 +75,33 @@ describe('ColumnEditModal ontology types', () => {
     expect(component.selectedOntologyConfig?.label).toBe('Instrument (MS)');
   });
 });
+
+describe('ColumnEditModal adding a column from a template', () => {
+  beforeEach(() => configure(ColumnEditModal));
+
+  it('keeps the template and its MS term type preset, as the API returns them', () => {
+    const fixture = TestBed.createComponent(ColumnEditModal);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    const saved: (Partial<MetadataColumn> & { templateId?: number })[] = [];
+    component.columnSaved.subscribe(column => saved.push(column));
+    component.templates = [{
+      id: 2066,
+      name: 'developmental stage',
+      columnName: 'characteristics[developmental stage]',
+      columnType: 'characteristics',
+      ontologyType: 'ms_unique_vocabularies',
+      customOntologyFilters: { msUniqueVocabularies: { termType: 'instrument' } },
+      enableTypeahead: true
+    } as any];
+    component.selectedTemplateId = 2066;
+    component.onTemplateSelectionChange();
+    expect(component.editForm.get('ontologyType')?.value).toBe('3');
+    component.onSubmit();
+    expect(saved.length).toBe(1);
+    expect(saved[0].templateId).toBe(2066);
+    expect(saved[0].template).toBeUndefined();
+    expect(saved[0].ontologyType).toBe('ms_unique_vocabularies' as any);
+  });
+});
+

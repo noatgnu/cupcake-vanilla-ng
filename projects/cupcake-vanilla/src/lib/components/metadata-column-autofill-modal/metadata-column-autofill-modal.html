@@ -6,6 +6,9 @@
 </div>
 
 <div class="modal-body">
+  @if (error()) {
+    <div class="alert alert-danger py-2" role="alert">{{ error() }}</div>
+  }
   <ul ngbNav #nav="ngbNav" [(activeId)]="activeTab" class="nav-tabs mb-3">
     <li [ngbNavItem]="1">
       <button ngbNavLink>
@@ -15,7 +18,7 @@
         @if (basicConfig()) {
           <ccv-basic-autofill
             [config]="basicConfig()!"
-            (submit)="onBasicSubmit($event)"
+            (applied)="onBasicSubmit($event)"
           ></ccv-basic-autofill>
         }
       </ng-template>
@@ -29,7 +32,7 @@
         @if (advancedConfig()) {
           <ccv-advanced-autofill
             [config]="advancedConfig()!"
-            (submit)="onAdvancedSubmit($event)"
+            (applied)="onAdvancedSubmit($event)"
           ></ccv-advanced-autofill>
         }
       </ng-template>

@@ -13,7 +13,7 @@ import {
 } from '../../models';
 import { MetadataColumnTemplateService, GroupedColumnTemplateQueryParams, SchemaService } from '../../services';
 import { ResourceVisibility } from '@noatgnu/cupcake-core';
-import { LabGroupService, LabGroup, LabGroupQueryResponse, ConfirmDialogService } from '@noatgnu/cupcake-core';
+import { LabGroupService, LabGroup, LabGroupQueryResponse, ConfirmDialogService, ToastService } from '@noatgnu/cupcake-core';
 
 @Component({
   selector: 'ccv-column-templates',
@@ -152,7 +152,8 @@ export class ColumnTemplates implements OnInit {
     private labGroupService: LabGroupService,
     private schemaService: SchemaService,
     private modalService: NgbModal,
-    private confirmDialog: ConfirmDialogService
+    private confirmDialog: ConfirmDialogService,
+    private toastService: ToastService
   ) {
     this.searchForm = this.fb.group({
       search: [''],
@@ -543,8 +544,7 @@ export class ColumnTemplates implements OnInit {
       },
       error: (error) => {
         this.isLoading.set(false);
-        console.error('Error duplicating column template:', error);
-        alert('Failed to duplicate template. Please try again.');
+        this.toastService.error('Failed to duplicate template. Please try again.');
       }
     });
   }

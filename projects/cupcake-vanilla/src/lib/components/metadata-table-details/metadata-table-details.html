@@ -227,6 +227,17 @@
             </button>
           }
 
+          @if (table() && effectiveCanEdit() && hasColumns()) {
+            <button
+              type="button"
+              class="btn btn-outline-warning btn-sm"
+              (click)="openSearchReplace()"
+              [disabled]="isLoading()"
+              title="Search & Replace">
+              <i class="bi bi-search me-1"></i>Replace
+            </button>
+          }
+
           <!-- Create Pool Button -->
           @if (table() && effectiveCanEdit() && hasColumns()) {
             <button
@@ -548,11 +559,11 @@
                     <th scope="col" style="width: 100px;">Actions</th>
                   </tr>
                 </thead>
-                <tbody cdkDropList (cdkDropListDropped)="onColumnDrop($event)" [cdkDropListData]="dragColumnsForList()">
-                  @for (column of dragColumnsForList(); track column.id) {
-                    <tr cdkDrag [cdkDragData]="column" [cdkDragDisabled]="!effectiveCanEdit()">
+                <tbody cdkDropList (cdkDropListDropped)="onColumnDrop($event)" [cdkDropListData]="listColumns()">
+                  @for (column of listColumns(); track column.id) {
+                    <tr cdkDrag [cdkDragData]="column" [cdkDragDisabled]="!effectiveCanEdit() || !listInNaturalOrder()">
                       <td class="text-center">
-                        @if (effectiveCanEdit()) {
+                        @if (effectiveCanEdit() && listInNaturalOrder()) {
                           <i class="bi bi-grip-vertical drag-handle" cdkDragHandle></i>
                         }
                       </td>
@@ -612,6 +623,8 @@
                         <div class="btn-group btn-group-sm">
                           <button type="button" class="btn btn-outline-primary"
                                   (click)="viewColumnDetails(column)"
+                                  [class.active]="expandedColumnId() === column.id"
+                                  [attr.aria-expanded]="expandedColumnId() === column.id"
                                   title="View column details"
                                   [attr.aria-label]="'View details for ' + column.name">
                             <i class="bi bi-info-circle" aria-hidden="true"></i>
@@ -653,6 +666,24 @@
                         </div>
                       </td>
                     </tr>
+                    @if (expandedColumnId() === column.id) {
+                      <tr class="column-details">
+                        <td colspan="7" class="bg-body-tertiary small">
+                          <dl class="row mb-0">
+                            <dt class="col-sm-2">Name</dt><dd class="col-sm-4">{{ column.name }}</dd>
+                            <dt class="col-sm-2">Type</dt><dd class="col-sm-4">{{ column.type }}</dd>
+                            <dt class="col-sm-2">Default value</dt><dd class="col-sm-4">{{ column.value || 'None' }}</dd>
+                            <dt class="col-sm-2">Template</dt><dd class="col-sm-4">{{ column.templateName || 'None' }}</dd>
+                            <dt class="col-sm-2">Ontology</dt><dd class="col-sm-4">{{ column.ontologyType || 'None' }}</dd>
+                            <dt class="col-sm-2">Suggestions</dt><dd class="col-sm-4">{{ column.enableTypeahead ? 'On' : 'Off' }}</dd>
+                            <dt class="col-sm-2">Required</dt><dd class="col-sm-4">{{ column.mandatory ? 'Yes' : 'No' }}</dd>
+                            <dt class="col-sm-2">Read-only</dt><dd class="col-sm-4">{{ column.readonly ? 'Yes' : 'No' }}</dd>
+                            <dt class="col-sm-2">Hidden</dt><dd class="col-sm-4">{{ column.hidden ? 'Yes' : 'No' }}</dd>
+                            <dt class="col-sm-2">Staff only</dt><dd class="col-sm-4">{{ column.staffOnly ? 'Yes' : 'No' }}</dd>
+                          </dl>
+                        </td>
+                      </tr>
+                    }
                   }
                 </tbody>
               </table>

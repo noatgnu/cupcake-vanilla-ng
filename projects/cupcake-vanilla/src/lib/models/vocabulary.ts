@@ -153,3 +153,28 @@ export interface VocabularyTermQueryParams {
   limit?: number;
   offset?: number;
 }
+
+/**
+ * The term type a vocabulary's filters select. Filters may arrive keyed by the vocabulary or not, and in snake_case
+ * or camelCase, since API responses are converted to camelCase.
+ */
+export function filterTermType(filters: Record<string, any> | null | undefined, vocabularyKey: string): string | undefined {
+  if (!filters || Object.keys(filters).length === 0) {
+    return undefined;
+  }
+  const camelKey = vocabularyKey.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
+  const scoped = filters[vocabularyKey] ?? filters[camelKey] ?? filters;
+  return scoped?.['term_type'] ?? scoped?.['termType'];
+}
+
+/**
+ * The index of the ontology choice for a vocabulary and its filters, or -1 when there is none.
+ */
+export function findOntologyChoice(choices: OntologyTypeConfig[], ontologyType?: string, customFilters?: Record<string, any> | null): number {
+  if (!ontologyType) {
+    return -1;
+  }
+  const termType = filterTermType(customFilters, ontologyType);
+  return choices.findIndex(choice => choice.value === ontologyType && filterTermType(choice.customFilters, ontologyType) === termType);
+}
+

@@ -1,9 +1,11 @@
-import { Component, Input, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, OnInit, signal, ChangeDetectionStrategy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NgbActiveModal, NgbNavModule } from '@ng-bootstrap/ng-bootstrap';
 import { MetadataColumn, AdvancedAutofillRequest } from '../../models';
 import { BasicAutofillComponent, BasicAutofillConfig, BasicAutofillResult } from './basic-autofill';
 import { AdvancedAutofillComponent, AdvancedAutofillConfig } from './advanced-autofill';
+import { MetadataColumnService } from '../../services/metadata-column';
+import { MetadataTableService } from '../../services/metadata-table';
 
 export interface MetadataColumnAutofillConfig {
   column: MetadataColumn;
@@ -24,7 +26,11 @@ export interface MetadataColumnAutofillConfig {
 export class MetadataColumnAutofillModal implements OnInit {
   @Input() config!: MetadataColumnAutofillConfig;
 
+  private metadataColumnService = inject(MetadataColumnService);
+  private metadataTableService = inject(MetadataTableService);
+
   activeTab = signal<1 | 2>(1);
+  error = signal<string | null>(null);
   basicConfig = signal<BasicAutofillConfig | null>(null);
   advancedConfig = signal<AdvancedAutofillConfig | null>(null);
 
@@ -45,17 +51,39 @@ export class MetadataColumnAutofillModal implements OnInit {
     });
   }
 
+  /**
+   * Save the basic fill's values to the column's samples, then close with the number of samples changed.
+   */
   onBasicSubmit(result: BasicAutofillResult): void {
-    this.activeModal.close({
-      mode: 'basic',
-      ...result
+    const updates = result.values.map(item => ({ sampleIndex: item.sampleIndex, value: item.value }));
+    this.error.set(null);
+    this.metadataColumnService.bulkUpdateSampleValues(this.config.column.id!, updates).subscribe({
+      next: (response) => this.activeModal.close({
+        success: response.failedCount === 0,
+        mode: 'basic',
+        updatedCount: response.updatedCount,
+        failedCount: response.failedCount
+      }),
+      error: () => {
+        this.error.set('The values could not be saved.');
+      }
     });
   }
 
+  /**
+   * Run the advanced fill on the table, then close with the number of samples changed.
+   */
   onAdvancedSubmit(request: AdvancedAutofillRequest): void {
-    this.activeModal.close({
-      mode: 'advanced',
-      request
+    this.error.set(null);
+    this.metadataTableService.advancedAutofill(this.config.metadataTableId, request).subscribe({
+      next: (response) => this.activeModal.close({
+        success: true,
+        mode: 'advanced',
+        updatedCount: response.samplesModified
+      }),
+      error: () => {
+        this.error.set('The auto-fill could not be applied.');
+      }
     });
   }
 

@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormsModule } from '@angular/forms';
 import { map } from 'rxjs';
 import { NgbActiveModal, NgbModule, NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { MetadataColumn, PaginatedResponse, MetadataColumnTemplate, ONTOLOGY_TYPE_CONFIGS, COLUMN_TYPE_CONFIGS, OntologyTypeConfig, ColumnTypeConfig, ColumnType, OntologyType, Schema } from '../../../models';
+import { MetadataColumn, PaginatedResponse, MetadataColumnTemplate, ONTOLOGY_TYPE_CONFIGS, COLUMN_TYPE_CONFIGS, OntologyTypeConfig, ColumnTypeConfig, ColumnType, OntologyType, Schema, findOntologyChoice } from '../../../models';
 import { MetadataValueEditModal, MetadataValueEditConfig } from '../../metadata-value-edit-modal/metadata-value-edit-modal';
 import { MetadataColumnTemplateService, MetadataColumnTemplateQueryParams } from '../../../services/metadata-column-template';
 import { SchemaService } from '../../../services/schema';
@@ -140,32 +140,7 @@ export class ColumnEditModal implements OnInit {
   }
 
   private getOntologyTypeIndex(ontologyType?: string, customFilters?: any): number {
-    if (!ontologyType) return 0;
-
-    if (!customFilters || Object.keys(customFilters).length === 0) {
-      const index = this.ontologyTypes().findIndex(o => o.value === ontologyType && (!o.customFilters || Object.keys(o.customFilters).length === 0));
-      return index >= 0 ? index : 0;
-    }
-
-    const camelOntologyType = ontologyType.replace(/_([a-z])/g, (g) => g[1].toUpperCase());
-
-    let actualFilters = customFilters[ontologyType] || customFilters[camelOntologyType] || customFilters;
-
-    const matchingIndex = this.ontologyTypes().findIndex(opt => {
-      if (opt.value !== ontologyType) return false;
-
-      if (!opt.customFilters) return false;
-
-      const optFilterValue = opt.customFilters[ontologyType];
-      if (!optFilterValue) return false;
-
-      const optTermType = optFilterValue['term_type'];
-      const actualTermType = actualFilters['term_type'] || actualFilters['termType'];
-
-      return optTermType === actualTermType;
-    });
-
-    return matchingIndex >= 0 ? matchingIndex : 0;
+    return Math.max(findOntologyChoice(this.ontologyTypes(), ontologyType, customFilters), 0);
   }
 
   onSubmit() {
@@ -185,10 +160,11 @@ export class ColumnEditModal implements OnInit {
       const selectedOntology = ontologyTypeIndex > 0 ? this.ontologyTypes()[ontologyTypeIndex] : null;
       const ontologyTypeValue = selectedOntology?.value as OntologyType | undefined;
 
-      // Extract custom filters from the selected ontology config
       const customOntologyFilters = selectedOntology?.customFilters || {};
 
-      const columnData: Partial<MetadataColumn> = {
+      const templateId = this.selectedTemplate?.id ?? this.column?.template;
+      const columnData: Partial<MetadataColumn> & { templateId?: number } = {
+        ...(this.isEdit ? { template: templateId } : { templateId }),
         name: formValue.name,
         type: formValue.type,
         value: formValue.value || '',
@@ -443,9 +419,9 @@ export class ColumnEditModal implements OnInit {
     this.editForm.get('type')?.disable();
   }
 
-  getOntologyTypeLabel(ontologyType: string): string {
-    const ontology = this.ontologyTypes().find(o => o.value === ontologyType);
-    return ontology ? ontology.label : ontologyType;
+  getOntologyTypeLabel(ontologyType: string, customFilters?: any): string {
+    const index = findOntologyChoice(this.ontologyTypes(), ontologyType, customFilters);
+    return index >= 0 ? this.ontologyTypes()[index].label : ontologyType;
   }
 
   // Template swapping methods
@@ -545,21 +521,7 @@ export class ColumnEditModal implements OnInit {
     const ontologyType = template.ontologyType;
     const customFilters = template.customOntologyFilters;
 
-    const index = this.ontologyTypes().findIndex(config => {
-      if (config.value !== ontologyType) return false;
-      if (!customFilters || Object.keys(customFilters).length === 0) {
-        return !config.customFilters || Object.keys(config.customFilters).length === 0;
-      }
-
-      if (!config.customFilters) return false;
-      const configFilterKey = Object.keys(config.customFilters)[0];
-      const customFilterKey = Object.keys(customFilters)[0];
-      if (configFilterKey !== customFilterKey) return false;
-
-      const configTermType = config.customFilters[configFilterKey]?.['term_type'];
-      const customTermType = customFilters[customFilterKey]?.['term_type'] || customFilters[customFilterKey]?.['termType'];
-      return configTermType === customTermType;
-    });
+    const index = findOntologyChoice(this.ontologyTypes(), ontologyType, customFilters);
 
     return {
       index: index >= 0 ? index : 0,

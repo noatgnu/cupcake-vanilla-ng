@@ -58,7 +58,7 @@
                       [value]="template.id"
                       (click)="swapToTemplate(template)"
                       style="cursor: pointer;">
-                      {{ template.columnName }} - {{ template.columnType }}@if (template.ontologyType) { ({{ getOntologyTypeLabel(template.ontologyType) }})}@if (template.isSystemTemplate) { [Official]}
+                      {{ template.columnName }} - {{ template.columnType }}@if (template.ontologyType) { ({{ getOntologyTypeLabel(template.ontologyType, template.customOntologyFilters) }})}@if (template.sourceSchema) { · {{ template.sourceSchema }} schema}@if (template.isSystemTemplate) { [Official]}
                     </option>
                   }
                 }
@@ -204,7 +204,7 @@
           } @else {
             @for (template of templates; track template.id) {
               <option [value]="template.id">
-                @if (template.isSystemTemplate) {<i class="bi bi-shield-check"></i> }{{ template.columnName }} - {{ template.columnType }}@if (template.ontologyType) { ({{ getOntologyTypeLabel(template.ontologyType) }})}
+                @if (template.isSystemTemplate) {<i class="bi bi-shield-check"></i> }{{ template.columnName }} - {{ template.columnType }}@if (template.ontologyType) { ({{ getOntologyTypeLabel(template.ontologyType, template.customOntologyFilters) }})}@if (template.sourceSchema) { · {{ template.sourceSchema }} schema}
               </option>
             }
           }

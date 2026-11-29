@@ -27,7 +27,7 @@ export interface BasicAutofillResult {
 })
 export class BasicAutofillComponent implements OnInit {
   @Input() config!: BasicAutofillConfig;
-  @Output() submit = new EventEmitter<BasicAutofillResult>();
+  @Output() applied = new EventEmitter<BasicAutofillResult>();
 
   autofillForm: FormGroup;
   fillMode = signal<'template' | 'range'>('template');
@@ -203,7 +203,7 @@ export class BasicAutofillComponent implements OnInit {
       }));
     }
 
-    this.submit.emit({
+    this.applied.emit({
       fillMode: mode,
       sampleIndices: indices,
       values

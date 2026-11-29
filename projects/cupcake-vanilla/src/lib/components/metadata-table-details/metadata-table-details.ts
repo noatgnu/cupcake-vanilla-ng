@@ -38,6 +38,7 @@ import {
   ColumnOverrideImportModalConfig,
 } from '../';
 import { SamplePoolDetailsModal } from '../sample-pool-details-modal/sample-pool-details-modal';
+import { SearchReplaceModal, SearchReplaceConfig } from '../search-replace-modal/search-replace-modal';
 import { SamplePoolEditModal } from '../sample-pool-edit-modal/sample-pool-edit-modal';
 import { SamplePoolCreateModal } from '../sample-pool-create-modal/sample-pool-create-modal';
 import { ToastService, ConfirmDialogService } from '@noatgnu/cupcake-core';
@@ -149,6 +150,26 @@ export class MetadataTableDetails implements OnInit, OnDestroy {
   });
   
   dragColumnsForList = signal<MetadataColumn[]>([]);
+
+  /**
+   * The columns shown in the list view: filtered by name and sorted by the chosen field.
+   */
+  listColumns = computed(() => {
+    const filter = this.columnFilter().toLowerCase();
+    const field = this.sortField();
+    const direction = this.sortDirection() === 'asc' ? 1 : -1;
+    const columns = this.dragColumnsForList().filter(col => !filter || col.name.toLowerCase().includes(filter));
+    if (!field || field === 'position') {
+      return field ? [...columns].sort((a, b) => ((a.columnPosition || 0) - (b.columnPosition || 0)) * direction) : columns;
+    }
+    const key = (col: MetadataColumn): string => (field === 'name' ? col.name : field === 'type' ? col.type : col.value) || '';
+    return [...columns].sort((a, b) => key(a).localeCompare(key(b)) * direction);
+  });
+
+  /**
+   * Whether the list view shows the columns in their real order, so they can be dragged to reorder them.
+   */
+  listInNaturalOrder = computed(() => !this.columnFilter() && (!this.sortField() || (this.sortField() === 'position' && this.sortDirection() === 'asc')));
 
   sortedPools = computed(() => {
     const pools = this.table()?.samplePools || [];
@@ -783,6 +804,36 @@ export class MetadataTableDetails implements OnInit, OnDestroy {
     });
   }
 
+  /**
+   * Replace one value with another across the table's columns, chosen in the Search & Replace dialog.
+   */
+  openSearchReplace(): void {
+    const table = this.table();
+    if (!table?.id) return;
+    const config: SearchReplaceConfig = {
+      context: 'table',
+      tableId: table.id,
+      tableName: table.name,
+      columns: this.sortedColumns()
+    };
+    const modalRef = this.modalService.open(SearchReplaceModal, { size: 'lg', backdrop: 'static' });
+    modalRef.componentInstance.config = config;
+    modalRef.result.then((result: { action: string; data: { oldValue: string; newValue: string; columnId?: number; columnName?: string; updatePools?: boolean } }) => {
+      if (result?.action !== 'replace') return;
+      this.isLoading.set(true);
+      this.metadataTableService.replaceColumnValue(table.id, result.data).subscribe({
+        next: (replaced) => {
+          this.toastService.success(`Replaced "${replaced.oldValue}" with "${replaced.newValue}" in ${replaced.columnsUpdated} of ${replaced.columnsChecked} columns.`);
+          this.loadTable(table.id);
+        },
+        error: () => {
+          this.isLoading.set(false);
+          this.toastService.error('Failed to replace the value');
+        }
+      });
+    }).catch(() => {});
+  }
+
   createPool(): void {
     const table = this.table();
     if (!table || !table.canEdit) return;
@@ -954,50 +1005,25 @@ export class MetadataTableDetails implements OnInit, OnDestroy {
 
     modalRef.componentInstance.config = config;
 
-    modalRef.result.then(
-      (result: { template: string; sampleIndices: number[]; values: { sampleIndex: number; value: string }[] }) => {
-        const updates = result.values.map(v => ({
-          sampleIndex: v.sampleIndex,
-          value: v.value
-        }));
-
-        this.metadataColumnService.bulkUpdateSampleValues(column.id!, updates).subscribe({
-          next: (response) => {
-            this.loadTable(table.id);
-            if (response.failedCount === 0) {
-              this.toastService.success(`Auto-filled ${response.updatedCount} sample(s) for "${column.name}"`);
-            } else {
-              this.toastService.warning(
-                `Auto-filled ${response.updatedCount} sample(s), ${response.failedCount} failed for "${column.name}"`
-              );
-            }
-          },
-          error: (error) => {
-            this.toastService.error('Failed to auto-fill column values');
-          }
-        });
-      },
-      () => {
+    modalRef.result.then((result: { success: boolean; updatedCount?: number; failedCount?: number }) => {
+      this.loadTable(table.id);
+      if (result.success) {
+        this.toastService.success(`Auto-filled ${result.updatedCount ?? 0} sample(s) for "${column.name}"`);
+      } else {
+        this.toastService.warning(
+          `Auto-filled ${result.updatedCount ?? 0} sample(s), ${result.failedCount ?? 0} failed for "${column.name}"`
+        );
       }
-    );
+    }).catch(() => {});
   }
 
-  // View column details
-  viewColumnDetails(column: MetadataColumn): void {
-    // For now, we'll show an alert with column details
-    // This can be enhanced with a proper modal later
-    const details = [
-      `Name: ${column.name}`,
-      `Type: ${column.type}`,
-      `Hidden: ${column.hidden ? 'Yes' : 'No'}`,
-      `Mandatory: ${column.mandatory ? 'Yes' : 'No'}`,
-      `Read Only: ${column.readonly ? 'Yes' : 'No'}`,
-      `Default Value: ${column.value || 'None'}`,
-      `Ontology Type: ${column.ontologyType || 'None'}`,
-      `Enable Typeahead: ${column.enableTypeahead ? 'Yes' : 'No'}`
-    ].join('\n');
+  expandedColumnId = signal<number | null>(null);
 
-    alert(`Column Details:\n\n${details}`);
+  /**
+   * Show or hide a column's details under its row in the list view.
+   */
+  viewColumnDetails(column: MetadataColumn): void {
+    this.expandedColumnId.update(id => id === column.id ? null : column.id);
   }
 
   // Edit column settings
@@ -1362,7 +1388,7 @@ export class MetadataTableDetails implements OnInit, OnDestroy {
   }
 
   onColumnDrop(event: CdkDragDrop<MetadataColumn[]>): void {
-    if (event.previousIndex === event.currentIndex) return;
+    if (event.previousIndex === event.currentIndex || !this.listInNaturalOrder()) return;
 
     const currentTable = this.table();
     if (!currentTable?.canEdit) return;

@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { NgbActiveModal, NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { Observable, of, catchError, debounceTime, distinctUntilChanged, tap, switchMap, map } from 'rxjs';
-import { MetadataColumnTemplate, ONTOLOGY_TYPE_CONFIGS, COLUMN_TYPE_CONFIGS, OntologyTypeConfig, ColumnTypeConfig, OntologySuggestion } from '../../../models';
+import { MetadataColumnTemplate, ONTOLOGY_TYPE_CONFIGS, COLUMN_TYPE_CONFIGS, OntologyTypeConfig, ColumnTypeConfig, OntologySuggestion, findOntologyChoice } from '../../../models';
 import { LabGroup, ResourceVisibility } from '@noatgnu/cupcake-core';
 import { MetadataColumnTemplateService, OntologySearchService, VocabularyService } from '../../../services';
 
@@ -132,30 +132,11 @@ export class ColumnTemplateEditModal implements OnInit {
       return ontologyType;
     }
 
-    const matchingOption = this.ontologyTypes().find(opt => {
-      if (opt.value !== ontologyType) return false;
-
-      if (!opt.customFilters) return !customFilters || Object.keys(customFilters).length === 0;
-
-      const optFilterKey = Object.keys(opt.customFilters)[0];
-      const templateFilterKey = Object.keys(customFilters)[0];
-
-      if (optFilterKey !== templateFilterKey) {
-        return false;
-      }
-
-      const optFilterValue = opt.customFilters[optFilterKey];
-      const templateFilterValue = customFilters[templateFilterKey];
-
-      const optTermType = optFilterValue?.['term_type'];
-      const templateTermType = templateFilterValue?.['term_type'];
-
-      return optTermType === templateTermType;
-    });
+    const matchingIndex = findOntologyChoice(this.ontologyTypes(), ontologyType, customFilters);
+    const matchingOption = matchingIndex >= 0 ? this.ontologyTypes()[matchingIndex] : undefined;
 
     if (matchingOption) {
-      const index = this.ontologyTypes().indexOf(matchingOption);
-      return `${matchingOption.value}__${index}`;
+      return `${matchingOption.value}__${matchingIndex}`;
     }
     return ontologyType;
   }

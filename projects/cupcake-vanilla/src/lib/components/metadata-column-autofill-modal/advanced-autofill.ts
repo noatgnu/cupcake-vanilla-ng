@@ -21,7 +21,7 @@ export interface AdvancedAutofillConfig {
 })
 export class AdvancedAutofillComponent implements OnInit {
   @Input() config!: AdvancedAutofillConfig;
-  @Output() submit = new EventEmitter<AdvancedAutofillRequest>();
+  @Output() applied = new EventEmitter<AdvancedAutofillRequest>();
 
   advancedForm: FormGroup;
   private modalService = inject(NgbModal);
@@ -173,6 +173,6 @@ export class AdvancedAutofillComponent implements OnInit {
       fillStrategy: formValue.fillStrategy
     };
 
-    this.submit.emit(request);
+    this.applied.emit(request);
   }
 }

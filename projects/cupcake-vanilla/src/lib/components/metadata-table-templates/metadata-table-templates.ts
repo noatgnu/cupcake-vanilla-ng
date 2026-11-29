@@ -266,8 +266,7 @@ export class MetadataTableTemplates implements OnInit {
       },
       error: (error) => {
         this.isLoading.set(false);
-        console.error('Error duplicating template:', error);
-        alert('Failed to duplicate template. Please try again.');
+        this.toastService.error('Failed to duplicate template. Please try again.');
       }
     });
   }
@@ -304,8 +303,7 @@ export class MetadataTableTemplates implements OnInit {
       },
       error: (error) => {
         this.isLoading.set(false);
-        console.error(`Error ${isEdit ? 'updating' : 'creating'} metadata table template:`, error);
-        alert(`Failed to ${isEdit ? 'update' : 'create'} template. Please try again.`);
+        this.toastService.error(`Failed to ${isEdit ? 'update' : 'create'} template. Please try again.`);
       }
     });
   }
