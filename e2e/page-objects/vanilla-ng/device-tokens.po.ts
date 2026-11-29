@@ -26,10 +26,17 @@ export class DeviceTokensPage {
     return tokenValue;
   }
 
+  /**
+   * Deletes every token with this label, confirming each deletion in the app's dialog.
+   */
   async delete(label: string): Promise<void> {
-    const row = this.page.locator("tr").filter({ hasText: label });
-    if (await row.count() === 0) return;
-    await row.locator('[title="Delete"]').click();
-    await expect(this.page.locator("tr").filter({ hasText: label })).toHaveCount(0, { timeout: 10000 });
+    const rows = this.page.locator("tr").filter({ hasText: label });
+    for (let remaining = await rows.count(); remaining > 0; remaining--) {
+      await rows.first().locator('[title="Delete"]').click();
+      const dialog = this.page.locator("ngb-modal-window").last();
+      await dialog.locator(".modal-footer button").last().click();
+      await expect(this.page.locator("ngb-modal-window")).toHaveCount(0, { timeout: 10000 });
+      await expect(rows).toHaveCount(remaining - 1, { timeout: 10000 });
+    }
   }
 }
