@@ -6,6 +6,7 @@ import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 
 import { DeviceTokenService } from '../../services/device-token';
+import { ConfirmDialogService } from '../../services/confirm-dialog';
 import { DeviceToken, DeviceTokenCreate } from '../../models/device-token';
 
 @Component({
@@ -20,6 +21,7 @@ export class DeviceTokenManagement {
   private service = inject(DeviceTokenService);
   private fb = inject(FormBuilder);
   private modal = inject(NgbModal);
+  private confirmDialog = inject(ConfirmDialogService);
 
   @ViewChild('createModal') private createModalRef!: TemplateRef<unknown>;
   @ViewChild('rotateModal') private rotateModalRef!: TemplateRef<unknown>;
@@ -90,7 +92,13 @@ export class DeviceTokenManagement {
     });
   }
 
-  rotate(token: DeviceToken): void {
+  async rotate(token: DeviceToken): Promise<void> {
+    const confirmed = await this.confirmDialog.confirm({
+      title: 'Rotate token',
+      message: `Replace the token "${token.label}"? Devices using it stop working until they are given the new one.`,
+      confirmLabel: 'Rotate'
+    });
+    if (!confirmed) return;
     this.newTokenValue.set(null);
     this.service.rotate(token.id).subscribe({
       next: res => {
@@ -101,7 +109,13 @@ export class DeviceTokenManagement {
     });
   }
 
-  remove(token: DeviceToken): void {
+  async remove(token: DeviceToken): Promise<void> {
+    const confirmed = await this.confirmDialog.confirm({
+      title: 'Delete token',
+      message: `Delete the token "${token.label}"? Devices using it stop working.`,
+      confirmLabel: 'Delete'
+    });
+    if (!confirmed) return;
     this.service.remove(token.id).subscribe({
       next: () => this.tokens.update(list => list.filter(t => t.id !== token.id)),
       error: () => this.error.set('Failed to delete token.'),

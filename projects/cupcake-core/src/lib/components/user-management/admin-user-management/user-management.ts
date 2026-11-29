@@ -156,16 +156,19 @@ export class UserManagementComponent implements OnInit {
   }
 
   openCreateUserModal(content: any): void {
+    this.errorMessage.set('');
     this.selectedUser.set(null);
     this.modalService.open(content, { size: 'lg' });
   }
 
   openEditUserModal(content: any, user: User): void {
+    this.errorMessage.set('');
     this.selectedUser.set(user);
     this.modalService.open(content, { size: 'lg' });
   }
 
   openPasswordResetModal(content: any, user: User): void {
+    this.errorMessage.set('');
     this.selectedUser.set(user);
     this.modalService.open(content);
   }
@@ -182,10 +185,22 @@ export class UserManagementComponent implements OnInit {
         this.modalService.dismissAll();
       },
       error: (error) => {
-        this.errorMessage.set(error.error?.message || 'Failed to create user');
+        this.errorMessage.set(this.describeError(error, 'Failed to create user'));
         this.isCreatingUser.set(false);
       }
     });
+  }
+
+  /**
+   * The reason the server gave for refusing a request: its message, or each field's errors.
+   */
+  describeError(error: any, fallback: string): string {
+    const body = error?.error;
+    if (!body || typeof body !== 'object') return fallback;
+    if (body.message || body.detail) return body.message || body.detail;
+    const fields = Object.entries(body).map(([field, messages]) =>
+      `${field}: ${Array.isArray(messages) ? messages.join(' ') : messages}`);
+    return fields.length ? fields.join('; ') : fallback;
   }
 
   updateUser(userId: number, userData: Partial<User>): void {
@@ -200,7 +215,7 @@ export class UserManagementComponent implements OnInit {
         this.modalService.dismissAll();
       },
       error: (error) => {
-        this.errorMessage.set(error.error?.message || 'Failed to update user');
+        this.errorMessage.set(this.describeError(error, 'Failed to update user'));
         this.isUpdatingUser.set(false);
       }
     });
@@ -238,7 +253,7 @@ export class UserManagementComponent implements OnInit {
         this.modalService.dismissAll();
       },
       error: (error) => {
-        this.errorMessage.set(error.error?.message || 'Failed to reset password');
+        this.errorMessage.set(this.describeError(error, 'Failed to reset password'));
         this.isResettingPassword.set(false);
       }
     });

@@ -238,6 +238,9 @@
     <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
   </div>
   <div class="modal-body">
+    @if (errorMessage()) {
+      <div class="alert alert-danger py-2 small" role="alert">{{ errorMessage() }}</div>
+    }
     <form #createForm="ngForm" (ngSubmit)="createUser(createForm.value)">
       <div class="row g-3">
         <div class="col-md-6">
@@ -339,7 +342,7 @@
               type="checkbox"
               id="createIsStaff"
               name="isStaff"
-              ngModel>
+              [ngModel]="false">
             <label class="form-check-label" for="createIsStaff">
               Staff privileges
             </label>
@@ -352,8 +355,7 @@
               type="checkbox"
               id="createIsActive"
               name="isActive"
-              ngModel
-              checked>
+              [ngModel]="true">
             <label class="form-check-label" for="createIsActive">
               Active account
             </label>
@@ -388,6 +390,9 @@
     <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
   </div>
   <div class="modal-body">
+    @if (errorMessage()) {
+      <div class="alert alert-danger py-2 small" role="alert">{{ errorMessage() }}</div>
+    }
     @if (hasSelectedUser()) {
       <form #editForm="ngForm" id="editUserForm" (ngSubmit)="updateUser(selectedUser()!.id!, editForm.value)">
         <div class="row g-3">
@@ -510,6 +515,9 @@
     <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
   </div>
   <div class="modal-body">
+    @if (errorMessage()) {
+      <div class="alert alert-danger py-2 small" role="alert">{{ errorMessage() }}</div>
+    }
     @if (hasSelectedUser()) {
       <div class="alert alert-warning">
         <i class="bi bi-exclamation-triangle me-2"></i>

@@ -26,4 +26,13 @@ describe('UserManagementComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('explains a refused account by its fields', () => {
+    const refused = { error: { is_staff: ['Must be a valid boolean.'], username: ['A user with that username already exists.'] } };
+    expect(component.describeError(refused, 'Failed to create user'))
+      .toBe('is_staff: Must be a valid boolean.; username: A user with that username already exists.');
+    expect(component.describeError({ error: { detail: 'Not allowed' } }, 'Failed')).toBe('Not allowed');
+    expect(component.describeError({}, 'Failed to create user')).toBe('Failed to create user');
+  });
 });
+

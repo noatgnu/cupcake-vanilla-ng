@@ -134,7 +134,7 @@ export class UserProfileComponent implements OnInit {
         next: (response) => {
           this.profileMessage.set('Profile updated successfully');
           this.currentUser.set(response.user);
-          this.profileForm.get('currentPassword')?.setValue('');
+          this.profileForm.get('currentPassword')?.reset('');
           this.isUpdatingProfile.set(false);
         },
         error: (error) => {

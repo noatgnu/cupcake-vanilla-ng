@@ -10,11 +10,14 @@ import {
   LabGroupCreateRequest,
   LabGroupMember,
   LabGroupInvitation,
-  LabGroupInvitationCreateRequest
+  LabGroupInvitationCreateRequest,
+  User
 } from '../../../models';
 import { LabGroupService } from '../../../services/lab-group';
 import { ToastService } from '../../../services/toast';
 import { ConfirmDialogService } from '../../../services/confirm-dialog';
+import { AuthService } from '../../../services/auth';
+import { UserManagementService } from '../../../services/user-management';
 
 @Component({
   selector: 'ccc-lab-groups',
@@ -31,6 +34,14 @@ export class LabGroupsComponent implements OnInit {
   private readonly modalService = inject(NgbModal);
   private readonly toastService = inject(ToastService);
   private readonly confirmDialog = inject(ConfirmDialogService);
+  private readonly authService = inject(AuthService);
+  private readonly userManagementService = inject(UserManagementService);
+
+  readonly isStaff = computed(() => !!this.authService.currentUser()?.isStaff);
+  readonly memberSearch = signal('');
+  readonly userResults = signal<User[]>([]);
+  readonly selectedUserId = signal<number | null>(null);
+  readonly isAdding = signal(false);
 
   // Forms
   searchForm: FormGroup;
@@ -307,7 +318,43 @@ export class LabGroupsComponent implements OnInit {
     this.showInviteForm.update(show => !show);
     if (!this.showInviteForm()) {
       this.inviteForm.reset();
+      this.selectedUserId.set(null);
+    } else if (this.isStaff()) {
+      this.searchUsers('');
     }
+  }
+
+  /**
+   * Find active users to add to the group, for staff.
+   */
+  searchUsers(query: string): void {
+    this.memberSearch.set(query);
+    this.userManagementService.getUsers({ search: query || undefined, isActive: true, limit: 10 }).subscribe({
+      next: (response) => this.userResults.set(response.results),
+      error: () => this.userResults.set([])
+    });
+  }
+
+  /**
+   * Add the chosen user to the open group directly, for staff.
+   */
+  addMember(): void {
+    const group = this.selectedGroupForMembers();
+    const userId = this.selectedUserId();
+    if (!group || userId === null) return;
+    this.isAdding.set(true);
+    this.labGroupService.addMemberToLabGroup(group.id, userId).subscribe({
+      next: () => {
+        this.isAdding.set(false);
+        this.toastService.success('Member added');
+        this.toggleInviteForm();
+        this.loadGroupMembers(group.id);
+      },
+      error: (error) => {
+        this.isAdding.set(false);
+        this.toastService.error(error?.error?.detail || 'Failed to add the member');
+      }
+    });
   }
 
   inviteMember(): void {
