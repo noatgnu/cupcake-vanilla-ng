@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { CUPCAKE_CORE_CONFIG } from '@noatgnu/cupcake-core';
 import { OntologyTypeConfig, MetadataColumn } from '../../../models';
 import { VocabularyService } from '../../../services/vocabulary';
@@ -102,6 +102,37 @@ describe('ColumnEditModal adding a column from a template', () => {
     expect(saved[0].templateId).toBe(2066);
     expect(saved[0].template).toBeUndefined();
     expect(saved[0].ontologyType).toBe('ms_unique_vocabularies' as any);
+  });
+});
+
+describe('ColumnEditModal choosing a template before the ontology choices arrive', () => {
+  it('sets the template\'s ontology once the choices arrive', () => {
+    const choices = new Subject<OntologyTypeConfig[]>();
+    TestBed.configureTestingModule({
+      imports: [ColumnEditModal],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: CUPCAKE_CORE_CONFIG, useValue: { apiUrl: 'http://localhost:8000/api/v1' } },
+        NgbActiveModal,
+        { provide: VocabularyService, useValue: { getOntologyTypeChoices: () => choices.asObservable() } }
+      ]
+    });
+    const fixture = TestBed.createComponent(ColumnEditModal);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.templates = [{
+      id: 2066,
+      columnName: 'characteristics[developmental stage]',
+      columnType: 'characteristics',
+      ontologyType: 'ms_unique_vocabularies',
+      customOntologyFilters: { msUniqueVocabularies: { termType: 'instrument' } }
+    } as any];
+    component.selectedTemplateId = 2066;
+    component.onTemplateSelectionChange();
+    expect(component.editForm.get('ontologyType')?.value).toBe('0');
+    choices.next(CHOICES);
+    expect(component.editForm.get('ontologyType')?.value).toBe('3');
   });
 });
 

@@ -5,10 +5,12 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { CUPCAKE_CORE_CONFIG } from '@noatgnu/cupcake-core';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { MetadataTableDetails } from './metadata-table-details';
 import { SearchReplaceModal } from '../search-replace-modal/search-replace-modal';
 import { MetadataTableService } from '../../services/metadata-table';
+import { MetadataColumnService } from '../../services/metadata-column';
+import { EventEmitter } from '@angular/core';
 
 interface TableData {
   id: number;
@@ -167,3 +169,58 @@ describe('MetadataTableDetails search and replace', () => {
     expect(replace).not.toHaveBeenCalled();
   });
 });
+
+describe('MetadataTableDetails editing a pool value', () => {
+  let component: MetadataTableDetails;
+  let modal: jasmine.SpyObj<NgbModal>;
+  let columns: MetadataColumnService;
+  const pool = {
+    id: 3,
+    poolName: 'T-HEp3 reference',
+    metadataColumns: [{ id: 41, name: 'comment[data file]', type: 'comment', value: '' }]
+  } as any;
+
+  beforeEach(() => {
+    modal = jasmine.createSpyObj('NgbModal', ['open']);
+    TestBed.configureTestingModule({
+      imports: [MetadataTableDetails],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: CUPCAKE_CORE_CONFIG, useValue: { apiUrl: 'http://localhost:8000/api/v1' } }
+      ]
+    });
+    TestBed.overrideComponent(MetadataTableDetails, { set: { providers: [{ provide: NgbModal, useValue: modal }] } });
+    component = TestBed.createComponent(MetadataTableDetails).componentInstance;
+    columns = TestBed.inject(MetadataColumnService);
+    component.preloadedTable = {
+      id: 7,
+      name: 'HEp-3 dormancy',
+      canEdit: true,
+      columns: [{ id: 9, name: 'comment[data file]', type: 'comment', value: '', columnPosition: 0 }],
+      samplePools: [pool]
+    } as any;
+  });
+
+  function editPoolValue(value: string): void {
+    const valueSaved = new EventEmitter<string>();
+    modal.open.and.returnValue({ componentInstance: { valueSaved, onClose: () => {} }, result: Promise.resolve() } as any);
+    component.editPoolColumnValue(pool, { name: 'comment[data file]' });
+    valueSaved.emit(value);
+  }
+
+  it('saves the pool\'s value and shows it', () => {
+    const patch = spyOn(columns, 'patchMetadataColumn').and.returnValue(of({} as any));
+    editPoolValue('180615_554_AN_Tref.raw');
+    expect(patch).toHaveBeenCalledWith(41, { value: '180615_554_AN_Tref.raw' });
+    expect(component.table()!.samplePools![0].metadataColumns[0].value).toBe('180615_554_AN_Tref.raw');
+  });
+
+  it('keeps the old value when saving fails', () => {
+    spyOn(columns, 'patchMetadataColumn').and.returnValue(throwError(() => new Error('offline')));
+    editPoolValue('180615_554_AN_Tref.raw');
+    expect(component.table()!.samplePools![0].metadataColumns[0].value).toBe('');
+  });
+});
+

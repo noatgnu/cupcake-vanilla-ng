@@ -35,7 +35,6 @@ export class SamplePoolCreateModal implements OnInit {
   
   // Sample selection management
   samples = signal<SampleSelectionItem[]>([]);
-  pooledOnlySamples = signal<number[]>([]);
   pooledAndIndependentSamples = signal<number[]>([]);
   
   // UI state
@@ -201,28 +200,34 @@ export class SamplePoolCreateModal implements OnInit {
     return this.samples().filter(s => !s.pooled).length;
   }
 
+  /**
+   * Write the ticked samples into the two lists: those assigned as pooled and independent, and the rest as pooled only.
+   */
   private updateSampleTextInputs(): void {
     const selectedSamples = this.samples().filter(s => s.selected).map(s => s.sampleNumber);
-    const pooledOnly = this.pooledOnlySamples();
-    const pooledAndIndependent = this.pooledAndIndependentSamples();
-    
-    // For now, put all selected samples in pooled_only
+    const independent = new Set(this.pooledAndIndependentSamples());
     this.createForm.patchValue({
-      pooled_only_samples_text: selectedSamples.join(', '),
-      pooled_and_independent_samples_text: pooledAndIndependent.join(', ')
+      pooled_only_samples_text: selectedSamples.filter(n => !independent.has(n)).join(', '),
+      pooled_and_independent_samples_text: selectedSamples.filter(n => independent.has(n)).join(', ')
     });
   }
 
   // Pool type assignment
+  /**
+   * Make the ticked samples exist only inside the pool.
+   */
   assignToPooledOnly(): void {
-    const selectedSamples = this.samples().filter(s => s.selected).map(s => s.sampleNumber);
-    this.pooledOnlySamples.set(selectedSamples);
+    const selected = new Set(this.samples().filter(s => s.selected).map(s => s.sampleNumber));
+    this.pooledAndIndependentSamples.update(samples => samples.filter(n => !selected.has(n)));
     this.updateSampleTextInputs();
   }
 
+  /**
+   * Make the ticked samples part of the pool while also being run on their own.
+   */
   assignToPooledAndIndependent(): void {
-    const selectedSamples = this.samples().filter(s => s.selected).map(s => s.sampleNumber);
-    this.pooledAndIndependentSamples.set(selectedSamples);
+    const selected = this.samples().filter(s => s.selected).map(s => s.sampleNumber);
+    this.pooledAndIndependentSamples.update(samples => [...new Set([...samples, ...selected])].sort((a, b) => a - b));
     this.updateSampleTextInputs();
   }
 
@@ -257,8 +262,7 @@ export class SamplePoolCreateModal implements OnInit {
           this.poolCreated.emit(createdPool);
           this.activeModal.close(createdPool);
         },
-        error: (error) => {
-          console.error('Error creating sample pool:', error);
+        error: () => {
           this.toastService.error('Failed to create sample pool');
           this.isLoading.set(false);
         }

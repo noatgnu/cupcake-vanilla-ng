@@ -1148,23 +1148,26 @@ export class MetadataTableDetails implements OnInit, OnDestroy {
 
     modalRef.componentInstance.config = config;
     modalRef.componentInstance.valueSaved.subscribe((newValue: string) => {
-      // Update the pool's metadata column value locally
-      const currentTable = this.table();
-      if (currentTable && currentTable.samplePools) {
-        const updatedPools = currentTable.samplePools.map(p => {
-          if (p.id === pool.id) {
-            const updatedMetadataColumns = p.metadataColumns.map((mc: MetadataColumn) =>
-              mc.id === poolColumn.id ? { ...mc, value: newValue } : mc
-            );
-            return { ...p, metadataColumns: updatedMetadataColumns };
+      this.metadataColumnService.patchMetadataColumn(poolColumn.id!, { value: newValue }).subscribe({
+        next: () => {
+          const currentTable = this.table();
+          if (currentTable && currentTable.samplePools) {
+            const updatedPools = currentTable.samplePools.map(p => {
+              if (p.id === pool.id) {
+                const updatedMetadataColumns = p.metadataColumns.map((mc: MetadataColumn) =>
+                  mc.id === poolColumn.id ? { ...mc, value: newValue } : mc
+                );
+                return { ...p, metadataColumns: updatedMetadataColumns };
+              }
+              return p;
+            });
+            this.table.set({ ...currentTable, samplePools: updatedPools });
           }
-          return p;
-        });
-        this.table.set({ ...currentTable, samplePools: updatedPools });
-      }
-
-      this.toastService.success('Pool column value updated successfully!');
-      modalRef.componentInstance.onClose();
+          this.toastService.success('Pool column value updated successfully!');
+          modalRef.componentInstance.onClose();
+        },
+        error: () => this.toastService.error('Failed to save the pool value')
+      });
     });
   }
 

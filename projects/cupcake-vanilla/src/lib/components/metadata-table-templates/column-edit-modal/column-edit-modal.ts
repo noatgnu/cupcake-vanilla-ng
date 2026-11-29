@@ -111,6 +111,9 @@ export class ColumnEditModal implements OnInit {
         const index = this.getOntologyTypeIndex(this.column.ontologyType, this.column.customOntologyFilters || undefined);
         this.editForm.patchValue({ ontologyType: index.toString() });
         this.selectedOntologyConfig = index > 0 ? choices[index] : null;
+      } else if (this.selectedTemplate) {
+        const index = this.getOntologyTypeIndex(this.selectedTemplate.ontologyType, this.selectedTemplate.customOntologyFilters);
+        this.editForm.patchValue({ ontologyType: index.toString() });
       }
     });
   }
