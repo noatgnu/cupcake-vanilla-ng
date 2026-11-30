@@ -3,7 +3,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CUPCAKE_CORE_CONFIG } from '../../../services/auth';
 import { LabGroupsComponent } from './lab-groups';
 import { signal } from '@angular/core';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { AuthService } from '../../../services/auth';
 import { LabGroupService } from '../../../services/lab-group';
 import { UserManagementService } from '../../../services/user-management';
@@ -65,6 +65,18 @@ describe('LabGroupsComponent adding members', () => {
     component.addMember();
     expect(labGroups.addMemberToLabGroup).toHaveBeenCalledWith(4, 9);
     expect(component.showInviteForm()).toBeFalse();
+  });
+
+  it('keeps the newest search results when an older search replies later', () => {
+    const { component, users } = open(true);
+    const unfiltered = new Subject<any>();
+    const filtered = new Subject<any>();
+    users.getUsers.and.returnValues(unfiltered, filtered);
+    component.searchUsers('');
+    component.searchUsers('jane');
+    filtered.next({ count: 1, results: [{ id: 2, username: 'jane.doe' }] });
+    unfiltered.next({ count: 2, results: [{ id: 1, username: 'john.doe' }, { id: 2, username: 'jane.doe' }] });
+    expect(component.userResults().map(user => user.username)).toEqual(['jane.doe']);
   });
 
   it('keeps invitations by email for everyone else', () => {

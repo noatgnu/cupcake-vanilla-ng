@@ -3,7 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, NonNullableFormBuilder, FormGroup, Validators } from '@angular/forms';
 import { NgbModule, NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { debounceTime, distinctUntilChanged, map } from 'rxjs';
+import { debounceTime, distinctUntilChanged, map, Subscription } from 'rxjs';
 import { 
   LabGroup, 
   LabGroupQueryResponse,
@@ -324,12 +324,16 @@ export class LabGroupsComponent implements OnInit {
     }
   }
 
+  private userSearch?: Subscription;
+
   /**
-   * Find active users to add to the group, for staff.
+   * Find active users to add to the group, for staff, cancelling a search still in progress so an older reply cannot
+   * replace it.
    */
   searchUsers(query: string): void {
     this.memberSearch.set(query);
-    this.userManagementService.getUsers({ search: query || undefined, isActive: true, limit: 10 }).subscribe({
+    this.userSearch?.unsubscribe();
+    this.userSearch = this.userManagementService.getUsers({ search: query || undefined, isActive: true, limit: 10 }).subscribe({
       next: (response) => this.userResults.set(response.results),
       error: () => this.userResults.set([])
     });
