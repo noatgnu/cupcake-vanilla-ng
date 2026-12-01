@@ -1,0 +1,41 @@
+name: Unit Tests
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  libraries-and-app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build the libraries
+        run: |
+          for library in cupcake-core cupcake-vanilla cupcake-macaron cupcake-mint-chocolate cupcake-salted-caramel \
+              cupcake-red-velvet cupcake-protocols-io; do
+            npx ng build "@noatgnu/$library"
+          done
+
+      - name: Test the libraries
+        run: |
+          for library in cupcake-core cupcake-vanilla cupcake-macaron cupcake-mint-chocolate cupcake-salted-caramel \
+              cupcake-red-velvet cupcake-protocols-io; do
+            npx ng test "@noatgnu/$library" --watch=false --browsers=ChromeHeadlessNoSandbox
+          done
+
+      - name: Test and build the app
+        run: |
+          npx ng test cupcake-vanilla-ng --watch=false --browsers=ChromeHeadlessNoSandbox
+          npx ng build cupcake-vanilla-ng
