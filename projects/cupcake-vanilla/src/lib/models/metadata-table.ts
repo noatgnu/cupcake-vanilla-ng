@@ -75,6 +75,12 @@ export interface SampleCountValidationResponse {
   validationResult: SampleCountValidationResult;
 }
 
+export interface SamplesRemovedResponse {
+  oldSampleCount: number;
+  newSampleCount: number;
+  removed: number[];
+}
+
 export interface SampleCountConfirmationError {
   sampleCount: string[];
   sampleCountConfirmationDetails: {

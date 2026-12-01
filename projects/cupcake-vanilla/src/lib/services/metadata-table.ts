@@ -12,6 +12,7 @@ import {
   SampleCountValidationRequest,
   SampleCountValidationResponse,
   SampleCountConfirmationError,
+  SamplesRemovedResponse,
   AdvancedAutofillRequest,
   AdvancedAutofillResponse,
   ColumnOverrideMappingEntry,
@@ -218,6 +219,13 @@ export class MetadataTableService extends BaseApiService {
       newSampleCount,
       confirmed
     });
+  }
+
+  /**
+   * Remove the given 1-based samples, numbering the remaining ones in their current order.
+   */
+  removeSamples(id: number, sampleIndices: number[]): Observable<SamplesRemovedResponse> {
+    return this.post<SamplesRemovedResponse>(`${this.apiUrl}/metadata-tables/${id}/remove_samples/`, { sampleIndices });
   }
 
   /**
