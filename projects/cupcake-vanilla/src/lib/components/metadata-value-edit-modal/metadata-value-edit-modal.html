@@ -536,6 +536,19 @@
   </div>
 </div>
 
+@if (suggestionGroups().length) {
+  <section class="px-3 pb-3" aria-label="Suggested metadata values">
+    @for (group of suggestionGroups(); track group.label) {
+      <h3 class="h6">{{ group.label }}</h3>
+      <div class="d-flex flex-wrap gap-2 mb-2">
+        @for (value of group.values; track value) {
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="applySuggestedValue(value)">{{ value }}</button>
+        }
+      </div>
+    }
+  </section>
+}
+
 <div class="modal-footer">
   <div class="me-auto">
     @if (editForm.get('value')?.value && !isLoading() && !isFromFavoriteManagement) {

@@ -147,6 +147,14 @@ describe('MetadataValueEditModal lab group favourites', () => {
     ));
   });
 
+  it('prefills a suggestion without marking it as a favourite or saving', () => {
+    const save = spyOn(modal.valueSaved, 'emit');
+    modal.applySuggestedValue('Homo sapiens');
+    expect(modal.editForm.get('value')?.value).toBe('Homo sapiens');
+    expect(modal.selectedFavorite()).toBeNull();
+    expect(save).not.toHaveBeenCalled();
+  });
+
   it('should show the context lab group first and select it', () => {
     modal.config = { columnName: 'organism', columnType: 'characteristics', context: 'table',
       labGroupId: 7, labGroupName: 'Proteomics core' } as MetadataValueEditConfig;

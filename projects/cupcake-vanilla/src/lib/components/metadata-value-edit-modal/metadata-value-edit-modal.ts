@@ -11,6 +11,11 @@ import { SdrfSyntaxService, SyntaxType } from '../../services/sdrf-syntax';
 import { SdrfAgeInput, SdrfCleavageInput, SdrfModificationInput, SdrfMzRangeInput, SdrfNumberWithUnitInput, SdrfSelectInput, SdrfSpikedCompoundInput } from '../';
 
 
+export interface MetadataValueSuggestionGroup {
+  label: string;
+  values: readonly string[];
+}
+
 export interface MetadataValueEditConfig {
   columnId?: number;
   columnName: string;
@@ -66,6 +71,7 @@ export function withoutValuesIn(favourites: FavouriteMetadataOption[], ...earlie
 })
 export class MetadataValueEditModal implements OnInit {
   @Input() config!: MetadataValueEditConfig;
+  readonly suggestionGroups = signal<readonly MetadataValueSuggestionGroup[]>([]);
   @Output() valueSaved = new EventEmitter<string | { value: string; sampleIndices: number[] }>();
 
   editForm: FormGroup;
@@ -417,22 +423,23 @@ export class MetadataValueEditModal implements OnInit {
     });
   }
 
-  selectFavorite(favorite: FavouriteMetadataOption): void {
-    const favoriteValue = favorite.value || '';
-
-    // Set the form value
-    this.editForm.get('value')?.setValue(favoriteValue);
-    this.editForm.get('value')?.markAsTouched();
-    this.selectedFavorite.set(favorite);
-
+  applySuggestedValue(value: string): void {
+    const field = this.editForm.get('value');
+    field?.setValue(value);
+    field?.markAsTouched();
+    this.selectedFavorite.set(null);
     if (this.showSpecialInput() && this.specialSyntaxType()) {
-      this.specialInputValue.set(favoriteValue);
+      this.specialInputValue.set(value);
     }
+  }
+
+  selectFavorite(favorite: FavouriteMetadataOption): void {
+    this.applySuggestedValue(favorite.value || '');
+    this.selectedFavorite.set(favorite);
 
     if (favorite.columnTemplate && favorite.columnTemplate !== this.config.templateId) {
       this.config.templateId = favorite.columnTemplate;
     }
-
   }
 
   onFavoriteSelected(event: Event, favoritesList: FavouriteMetadataOption[]): void {
