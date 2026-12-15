@@ -6,7 +6,8 @@ import {
   BackupReplayRequestQuery,
   DeletedResource,
   DeletedResourceQuery,
-  PaginatedBackupReplayRequests
+  PaginatedBackupReplayRequests,
+  ResourceAvailability
 } from '../models/backup-replay';
 import { BaseApiService } from './base-api';
 
@@ -35,6 +36,11 @@ export class BackupReplayService extends BaseApiService {
 
   lookupDeletedResources(items: DeletedResourceQuery[]): Observable<DeletedResource[]> {
     return this.post<{ results: DeletedResource[] }>(`${this.apiUrl}/deleted-resources/lookup/`, { items })
+      .pipe(map(response => response.results));
+  }
+
+  checkResourceAvailability(items: DeletedResourceQuery[]): Observable<ResourceAvailability[]> {
+    return this.post<{ results: ResourceAvailability[] }>(`${this.apiUrl}/resource-availability/`, { items })
       .pipe(map(response => response.results));
   }
 }

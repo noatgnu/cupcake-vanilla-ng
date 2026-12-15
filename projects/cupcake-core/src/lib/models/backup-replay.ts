@@ -62,3 +62,15 @@ export interface DeletedResource {
   deletedAt: string;
   deletedBy: string | null;
 }
+
+export type ResourceAvailabilityStatus = 'available' | 'deleted' | 'unavailable';
+
+export interface ResourceAvailability {
+  type: DeletedResourceType;
+  id: number;
+  status: ResourceAvailabilityStatus;
+  canChange: boolean;
+  deletedAt: string | null;
+  deletedBy: string | null;
+  ownerId: number | null;
+}

@@ -55,12 +55,31 @@ describe('BackupReplayService', () => {
 
   it('looks up deleted resources and unwraps the results', (done) => {
     service.lookupDeletedResources([{ type: 'stored_reagent', id: 9 }]).subscribe(rows => {
-      expect(rows).toEqual([{ type: 'stored_reagent', id: 9, deletedAt: '2026-12-15T10:00:00Z', deletedBy: 'owner' }]);
+      expect(rows).toEqual([{ type: 'stored_reagent', id: 9, deletedAt: '2026-12-15T10:00:00Z', deletedBy: 'jane.doe' }]);
       done();
     });
 
     const req = httpMock.expectOne('https://api.test.com/deleted-resources/lookup/');
     expect(req.request.body).toEqual({ items: [{ type: 'stored_reagent', id: 9 }] });
-    req.flush({ results: [{ type: 'stored_reagent', id: 9, deleted_at: '2026-12-15T10:00:00Z', deleted_by: 'owner' }] });
+    req.flush({ results: [{ type: 'stored_reagent', id: 9, deleted_at: '2026-12-15T10:00:00Z', deleted_by: 'jane.doe' }] });
+  });
+
+  it('checks resource availability and converts fields to camel case', (done) => {
+    service.checkResourceAvailability([{ type: 'session', id: 4 }, { type: 'session', id: 5 }]).subscribe(rows => {
+      expect(rows).toEqual([
+        { type: 'session', id: 4, status: 'available', canChange: true, deletedAt: null, deletedBy: null, ownerId: 3 },
+        { type: 'session', id: 5, status: 'deleted', canChange: false, deletedAt: '2026-12-15T10:00:00Z', deletedBy: 'jane.doe', ownerId: 3 }
+      ]);
+      done();
+    });
+
+    const req = httpMock.expectOne('https://api.test.com/resource-availability/');
+    expect(req.request.body).toEqual({ items: [{ type: 'session', id: 4 }, { type: 'session', id: 5 }] });
+    req.flush({
+      results: [
+        { type: 'session', id: 4, status: 'available', can_change: true, deleted_at: null, deleted_by: null, owner_id: 3 },
+        { type: 'session', id: 5, status: 'deleted', can_change: false, deleted_at: '2026-12-15T10:00:00Z', deleted_by: 'jane.doe', owner_id: 3 }
+      ]
+    });
   });
 });
