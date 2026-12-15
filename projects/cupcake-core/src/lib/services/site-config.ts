@@ -17,6 +17,7 @@ export class SiteConfigService extends BaseApiService {
     allowUserRegistration: false,
     enableOrcidLogin: false,
     bookingDeletionWindowMinutes: 30,
+    backupCrossAccountReplay: 'blocked',
     whisperCppModel: '/app/whisper.cpp/models/ggml-medium.bin',
     uiFeatures: {},
     uiFeaturesWithDefaults: {

@@ -1,4 +1,5 @@
 import { BaseTimestampedModel } from './base';
+import { BackupCrossAccountReplayPolicy } from './backup-replay';
 
 export interface UIFeatures {
   [featureName: string]: boolean|undefined;
@@ -22,6 +23,7 @@ export interface SiteConfig extends BaseTimestampedModel {
   allowUserRegistration: boolean;
   enableOrcidLogin: boolean;
   bookingDeletionWindowMinutes: number;
+  backupCrossAccountReplay?: BackupCrossAccountReplayPolicy;
   whisperCppModel: string;
   uiFeatures: UIFeatures;
   uiFeaturesWithDefaults: UIFeatures;
@@ -49,6 +51,7 @@ export interface SiteConfigUpdateRequest {
   allowUserRegistration?: boolean;
   enableOrcidLogin?: boolean;
   bookingDeletionWindowMinutes?: number;
+  backupCrossAccountReplay?: BackupCrossAccountReplayPolicy;
   whisperCppModel?: string;
   uiFeatures?: UIFeatures;
 }

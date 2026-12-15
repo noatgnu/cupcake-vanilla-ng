@@ -16,6 +16,7 @@ export * from './admin-websocket';
 export * from './lab-group';
 export * from './appliance';
 export * from './device-token';
+export * from './backup-replay';
 export * from './plugin';
 export * from './plugin-renderer';
 export * from './confirm-dialog';
