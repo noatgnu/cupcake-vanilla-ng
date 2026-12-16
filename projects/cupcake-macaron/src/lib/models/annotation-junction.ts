@@ -35,6 +35,8 @@ export interface StoredReagentAnnotation {
   translation?: string;
   scratched?: boolean;
   fileUrl?: string;
+  annotationOwner?: number | null;
+  annotationOwnerUsername?: string | null;
   order: number;
   createdAt: string;
   updatedAt: string;

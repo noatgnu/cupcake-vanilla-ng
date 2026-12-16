@@ -39,6 +39,8 @@ export interface SessionAnnotation extends BaseTimestampedModel {
   language?: string;
   translation?: string;
   scratched?: boolean;
+  annotationOwner?: number | null;
+  annotationOwnerUsername?: string | null;
 }
 
 export interface StepAnnotation {
@@ -58,6 +60,8 @@ export interface StepAnnotation {
   scratched?: boolean;
   fileUrl?: string;
   instrumentUsageIds?: number[];
+  annotationOwner?: number | null;
+  annotationOwnerUsername?: string | null;
   order: number;
   createdAt: string;
   updatedAt: string;
