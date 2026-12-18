@@ -34,12 +34,14 @@ async function resolveApiUrl(): Promise<void> {
   }
 }
 
+const isWails = !!(environment as { isWails?: boolean }).isWails;
+
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
     provideRouter(routes, withHashLocation()),
-    { provide: CUPCAKE_CORE_CONFIG, useValue: { apiUrl: environment.apiUrl, transcriptionAvailable: !(environment as { isWails?: boolean }).isWails } satisfies CupcakeCoreConfig },
+    { provide: CUPCAKE_CORE_CONFIG, useValue: { apiUrl: environment.apiUrl, transcriptionAvailable: !isWails, defaultPalette: isWails ? 'native' : 'default' } satisfies CupcakeCoreConfig },
     provideAppInitializer(resolveApiUrl),
     provideHttpClient(withXhr(),
       withInterceptors([authInterceptor, maintenanceInterceptor])

@@ -4,11 +4,13 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, tap, throwError, catchError, map, shareReplay, finalize } from 'rxjs';
 import { User } from '../models';
 import { resetRefreshState } from '../interceptors';
+import type { ThemePalette } from './theme';
 
 export interface CupcakeCoreConfig {
   apiUrl: string;
   websocketUrl?: string;
   transcriptionAvailable?: boolean;
+  defaultPalette?: ThemePalette;
 }
 
 export const CUPCAKE_CORE_CONFIG = new InjectionToken<CupcakeCoreConfig>('CUPCAKE_CORE_CONFIG');

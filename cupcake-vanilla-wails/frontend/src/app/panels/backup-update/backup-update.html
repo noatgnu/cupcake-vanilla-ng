@@ -28,7 +28,7 @@
             Install
           </button>
         </div>
-        <p class="hint">The new version downloads while Cupcake keeps running. The database and files are backed up before it is installed, and the earlier version comes back by itself if the new one does not start.</p>
+        <p class="hint">The new version downloads while Cupcake Vanilla keeps running. The database and files are backed up before it is installed, and the earlier version comes back by itself if the new one does not start.</p>
         @if (releasesError()) {
           <div class="msg-bar error"><i class="bi bi-exclamation-circle"></i> {{ releasesError() }} <button class="btn-sm" (click)="loadReleases()">Try again</button></div>
         }

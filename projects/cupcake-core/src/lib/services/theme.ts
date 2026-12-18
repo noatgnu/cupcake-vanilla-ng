@@ -1,10 +1,57 @@
 import { Injectable, signal, computed, effect, inject, untracked } from '@angular/core';
 import { SiteConfigService } from './site-config';
+import { CUPCAKE_CORE_CONFIG } from './auth';
 
 export type ThemeMode = 'light' | 'dark' | 'auto';
-export type ThemePalette = 'default' | 'eink' | 'scifi-compact';
+export type ThemePalette = 'default' | 'eink' | 'scifi-compact' | 'native';
+export type NativePlatform = 'macos' | 'windows' | 'linux';
 
-const PALETTES: ThemePalette[] = ['default', 'eink', 'scifi-compact'];
+const PALETTES: ThemePalette[] = ['default', 'eink', 'scifi-compact', 'native'];
+const NATIVE_ACCENT_VARS = ['--native-accent', '--native-accent-rgb'];
+
+export function detectPlatform(agent = navigator.userAgent): NativePlatform {
+  if (/Mac|iPhone|iPad/.test(agent)) {
+    return 'macos';
+  }
+  return /Windows/.test(agent) ? 'windows' : 'linux';
+}
+
+export function tagPlatform(root: HTMLElement = document.documentElement): NativePlatform {
+  const current = root.dataset['platform'] as NativePlatform | undefined;
+  if (current) {
+    return current;
+  }
+  const platform = detectPlatform();
+  root.dataset['platform'] = platform;
+  return platform;
+}
+
+export function resolveSystemAccent(root: HTMLElement = document.documentElement): string | null {
+  if (typeof CSS === 'undefined' || !CSS.supports('color', 'AccentColor')) {
+    return null;
+  }
+  const probe = document.createElement('span');
+  probe.style.color = 'AccentColor';
+  probe.style.display = 'none';
+  root.appendChild(probe);
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+  const match = /^rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(color);
+  return match ? `${match[1]}, ${match[2]}, ${match[3]}` : null;
+}
+
+export function applySystemAccent(root: HTMLElement = document.documentElement): void {
+  NATIVE_ACCENT_VARS.forEach(name => root.style.removeProperty(name));
+  if (root.dataset['platform'] === 'linux') {
+    return;
+  }
+  const rgb = resolveSystemAccent(root);
+  if (!rgb) {
+    return;
+  }
+  root.style.setProperty('--native-accent', `rgb(${rgb})`);
+  root.style.setProperty('--native-accent-rgb', rgb);
+}
 const DARK_PALETTES: ThemePalette[] = ['scifi-compact'];
 
 @Injectable({
@@ -15,6 +62,7 @@ export class ThemeService {
   private readonly PALETTE_KEY = 'cupcake-palette';
   private readonly mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
   private readonly siteConfigService = inject(SiteConfigService);
+  private readonly defaultPalette = inject(CUPCAKE_CORE_CONFIG, { optional: true })?.defaultPalette ?? 'default';
 
   private _mode = signal<ThemeMode>(this.loadStoredMode());
   private _palette = signal<ThemePalette>(this.loadStoredPalette());
@@ -94,6 +142,7 @@ export class ThemeService {
   ): void {
     const root = document.documentElement;
 
+    tagPlatform(root);
     root.setAttribute('data-bs-theme', isDark ? 'dark' : 'light');
     root.classList.toggle('dark-mode', isDark);
 
@@ -105,8 +154,15 @@ export class ThemeService {
 
     if (palette !== 'default') {
       this.removePrimaryVars(root);
+      if (palette === 'native') {
+        applySystemAccent(root);
+      } else {
+        NATIVE_ACCENT_VARS.forEach(name => root.style.removeProperty(name));
+      }
       return;
     }
+
+    NATIVE_ACCENT_VARS.forEach(name => root.style.removeProperty(name));
 
     this.applyPrimaryColor(root, primaryColor, isDark);
   }
@@ -163,6 +219,9 @@ export class ThemeService {
 
   private loadStoredPalette(): ThemePalette {
     const stored = localStorage.getItem(this.PALETTE_KEY) as ThemePalette;
-    return stored && PALETTES.includes(stored) ? stored : 'default';
+    if (stored && PALETTES.includes(stored)) {
+      return stored;
+    }
+    return PALETTES.includes(this.defaultPalette) ? this.defaultPalette : 'default';
   }
 }

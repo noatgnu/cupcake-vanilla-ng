@@ -1,0 +1,263 @@
+@mixin native-light-tokens {
+  color-scheme: light;
+  --native-accent: #007aff;
+  --native-accent-rgb: 0, 122, 255;
+  --native-accent-text: #ffffff;
+  --native-window: #ececec;
+  --native-content: #ffffff;
+  --native-field: #ffffff;
+  --native-control: #ffffff;
+  --native-control-hover: #f5f5f5;
+  --native-control-edge: rgba(0, 0, 0, 0.18);
+  --native-label: rgba(0, 0, 0, 0.85);
+  --native-secondary: rgba(0, 0, 0, 0.5);
+  --native-tertiary: rgba(0, 0, 0, 0.26);
+  --native-separator: rgba(0, 0, 0, 0.1);
+  --native-hover: rgba(0, 0, 0, 0.05);
+  --native-header: rgba(0, 0, 0, 0.03);
+  --native-overlay: rgba(236, 236, 236, 0.9);
+  --native-green: #28a745;
+  --native-green-rgb: 40, 167, 69;
+  --native-orange: #c77700;
+  --native-orange-rgb: 199, 119, 0;
+  --native-red: #e0352b;
+  --native-red-rgb: 224, 53, 43;
+  --native-blue: #007aff;
+  --native-blue-rgb: 0, 122, 255;
+  --native-gray: #8e8e93;
+  --native-gray-rgb: 142, 142, 147;
+  --native-shadow: 0 0 0 0.5px var(--native-control-edge), 0 0.5px 1px rgba(0, 0, 0, 0.12);
+  --native-elevation: rgba(0, 0, 0, 0.08);
+  --native-elevation-lg: rgba(0, 0, 0, 0.18);
+}
+
+@mixin native-dark-tokens {
+  color-scheme: dark;
+  --native-accent: #0a84ff;
+  --native-accent-rgb: 10, 132, 255;
+  --native-window: #2b2b2d;
+  --native-content: #1e1e1f;
+  --native-field: rgba(255, 255, 255, 0.06);
+  --native-control: rgba(255, 255, 255, 0.16);
+  --native-control-hover: rgba(255, 255, 255, 0.22);
+  --native-control-edge: rgba(255, 255, 255, 0.08);
+  --native-label: rgba(255, 255, 255, 0.86);
+  --native-secondary: rgba(255, 255, 255, 0.55);
+  --native-tertiary: rgba(255, 255, 255, 0.25);
+  --native-separator: rgba(255, 255, 255, 0.1);
+  --native-hover: rgba(255, 255, 255, 0.06);
+  --native-header: rgba(255, 255, 255, 0.03);
+  --native-overlay: rgba(43, 43, 45, 0.9);
+  --native-green: #32d74b;
+  --native-green-rgb: 50, 215, 75;
+  --native-orange: #ff9f0a;
+  --native-orange-rgb: 255, 159, 10;
+  --native-red: #ff453a;
+  --native-red-rgb: 255, 69, 58;
+  --native-blue: #0a84ff;
+  --native-blue-rgb: 10, 132, 255;
+  --native-gray: #98989d;
+  --native-gray-rgb: 152, 152, 157;
+  --native-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.4);
+  --native-elevation: rgba(0, 0, 0, 0.3);
+  --native-elevation-lg: rgba(0, 0, 0, 0.5);
+}
+
+@mixin native-windows-light {
+  --native-window: #f3f3f3;
+  --native-control-edge: rgba(0, 0, 0, 0.12);
+  --native-shadow: 0 0 0 1px var(--native-control-edge), 0 1px 0 rgba(0, 0, 0, 0.08);
+}
+
+@mixin native-windows-dark {
+  --native-window: #202020;
+  --native-content: #1c1c1c;
+  --native-control: rgba(255, 255, 255, 0.06);
+  --native-control-hover: rgba(255, 255, 255, 0.09);
+  --native-control-edge: rgba(255, 255, 255, 0.07);
+  --native-shadow: 0 0 0 1px var(--native-control-edge);
+}
+
+@mixin native-linux-light {
+  --native-accent: #3584e4;
+  --native-accent-rgb: 53, 132, 228;
+  --native-window: #fafafa;
+  --native-control: rgba(0, 0, 0, 0.08);
+  --native-control-hover: rgba(0, 0, 0, 0.12);
+  --native-shadow: none;
+}
+
+@mixin native-linux-dark {
+  --native-accent: #3584e4;
+  --native-accent-rgb: 53, 132, 228;
+  --native-window: #242424;
+  --native-content: #1e1e1e;
+  --native-control: rgba(255, 255, 255, 0.1);
+  --native-control-hover: rgba(255, 255, 255, 0.15);
+  --native-shadow: none;
+}
+
+@mixin native-dark-all {
+  @include native-dark-tokens;
+
+  &[data-platform='windows'] {
+    @include native-windows-dark;
+  }
+
+  &[data-platform='linux'] {
+    @include native-linux-dark;
+  }
+}
+
+@mixin native-mappings {
+  --cupcake-primary: var(--native-accent);
+  --cupcake-primary-rgb: var(--native-accent-rgb);
+  --cupcake-primary-dark: color-mix(in srgb, var(--native-accent) 85%, black);
+  --cupcake-primary-light: color-mix(in srgb, var(--native-accent) 80%, white);
+  --cupcake-primary-contrast: var(--native-accent-text);
+
+  --cupcake-secondary: var(--native-gray);
+  --cupcake-secondary-rgb: var(--native-gray-rgb);
+  --cupcake-accent: var(--native-accent);
+  --cupcake-accent-rgb: var(--native-accent-rgb);
+
+  --cupcake-bg: var(--native-window);
+  --cupcake-bg-secondary: var(--native-content);
+  --cupcake-bg-tertiary: var(--native-hover);
+
+  --cupcake-text: var(--native-label);
+  --cupcake-text-muted: var(--native-secondary);
+  --cupcake-text-light: var(--native-tertiary);
+  --cupcake-text-dim: var(--native-secondary);
+  --cupcake-text-faint: var(--native-tertiary);
+
+  --cupcake-border: var(--native-separator);
+  --cupcake-border-light: var(--native-control-edge);
+  --cupcake-shadow: var(--native-elevation);
+  --cupcake-shadow-lg: var(--native-elevation-lg);
+
+  --cupcake-card-bg: var(--native-content);
+  --cupcake-card-header-bg: var(--native-header);
+  --cupcake-card-border: var(--native-separator);
+
+  --cupcake-table-striped: var(--native-header);
+  --cupcake-table-hover: var(--native-hover);
+  --cupcake-table-border: var(--native-separator);
+
+  --cupcake-input-border: var(--native-control-edge);
+  --cupcake-input-focus: var(--native-accent);
+  --cupcake-input-bg: var(--native-field);
+  --cupcake-input-disabled-bg: var(--native-hover);
+
+  --cupcake-loading-overlay: var(--native-overlay);
+
+  --cupcake-success: var(--native-green);
+  --cupcake-success-rgb: var(--native-green-rgb);
+  --cupcake-warning: var(--native-orange);
+  --cupcake-warning-rgb: var(--native-orange-rgb);
+  --cupcake-danger: var(--native-red);
+  --cupcake-danger-rgb: var(--native-red-rgb);
+  --cupcake-info: var(--native-blue);
+  --cupcake-info-rgb: var(--native-blue-rgb);
+
+  --cupcake-border-radius: var(--native-radius);
+  --cupcake-border-radius-sm: var(--native-control-radius);
+  --cupcake-border-radius-lg: calc(var(--native-radius) + 4px);
+
+  --bs-primary: var(--native-accent);
+  --bs-primary-rgb: var(--native-accent-rgb);
+  --bs-secondary: var(--native-gray);
+  --bs-secondary-rgb: var(--native-gray-rgb);
+  --bs-success: var(--native-green);
+  --bs-success-rgb: var(--native-green-rgb);
+  --bs-warning: var(--native-orange);
+  --bs-warning-rgb: var(--native-orange-rgb);
+  --bs-danger: var(--native-red);
+  --bs-danger-rgb: var(--native-red-rgb);
+  --bs-info: var(--native-blue);
+  --bs-info-rgb: var(--native-blue-rgb);
+  --bs-link-color: var(--native-accent);
+  --bs-link-color-rgb: var(--native-accent-rgb);
+  --bs-link-hover-color: color-mix(in srgb, var(--native-accent) 85%, black);
+  --bs-body-bg: var(--native-window);
+  --bs-body-color: var(--native-label);
+  --bs-secondary-color: var(--native-secondary);
+  --bs-tertiary-color: var(--native-tertiary);
+  --bs-secondary-bg: var(--native-content);
+  --bs-tertiary-bg: var(--native-header);
+  --bs-border-color: var(--native-separator);
+  --bs-border-radius: var(--native-radius);
+  --bs-border-radius-sm: var(--native-control-radius);
+  --bs-font-sans-serif: var(--native-font);
+  --bs-font-monospace: var(--native-mono);
+  --bs-body-font-family: var(--native-font);
+  --bs-focus-ring-color: rgba(var(--native-accent-rgb), 0.4);
+}
+
+html.theme-native {
+  --native-font: -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI Variable Text', 'Segoe UI', Cantarell, Ubuntu, sans-serif;
+  --native-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+  --native-font-size: 13px;
+  --native-small: 11px;
+  --native-radius: 6px;
+  --native-control-radius: 5px;
+  --native-control-height: 22px;
+  --native-gap: 8px;
+  --native-pad: 20px;
+
+  @include native-light-tokens;
+  @include native-mappings;
+
+  &[data-platform='windows'] {
+    --native-font-size: 14px;
+    --native-small: 12px;
+    --native-radius: 8px;
+    --native-control-radius: 4px;
+    --native-control-height: 32px;
+    --native-pad: 24px;
+    @include native-windows-light;
+  }
+
+  &[data-platform='linux'] {
+    --native-font-size: 14px;
+    --native-small: 12px;
+    --native-radius: 12px;
+    --native-control-radius: 6px;
+    --native-control-height: 34px;
+    --native-pad: 18px;
+    @include native-linux-light;
+  }
+
+  &[data-bs-theme='dark'],
+  &.dark-mode {
+    @include native-mappings;
+    @include native-dark-all;
+  }
+}
+
+@mixin native-system-accent {
+  --native-accent: AccentColor;
+}
+
+@supports (color: AccentColor) {
+  html.theme-native:not([data-platform='linux']) {
+    @include native-system-accent;
+
+    &[data-bs-theme='dark'],
+    &.dark-mode {
+      @include native-system-accent;
+    }
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  html.theme-native:not([data-bs-theme]) {
+    @include native-dark-all;
+  }
+
+  @supports (color: AccentColor) {
+    html.theme-native:not([data-platform='linux']):not([data-bs-theme]) {
+      @include native-system-accent;
+    }
+  }
+}
