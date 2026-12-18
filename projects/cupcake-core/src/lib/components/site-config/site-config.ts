@@ -5,7 +5,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { CommonModule } from '@angular/common';
 import { NgbAlert } from '@ng-bootstrap/ng-bootstrap';
 import { SiteConfigService } from '../../services/site-config';
-import { AuthService } from '../../services/auth';
+import { AuthService, CUPCAKE_CORE_CONFIG } from '../../services/auth';
 import { SiteConfig } from '../../models';
 
 @Component({
@@ -20,6 +20,7 @@ export class SiteConfigComponent implements OnInit {
   private fb = inject(FormBuilder);
   private siteConfigService = inject(SiteConfigService);
   private authService = inject(AuthService);
+  readonly transcriptionAvailable = inject(CUPCAKE_CORE_CONFIG, { optional: true })?.transcriptionAvailable !== false;
 
   configForm: FormGroup;
   configFormInvalid!: Signal<boolean>;
@@ -79,7 +80,9 @@ export class SiteConfigComponent implements OnInit {
     });
 
     // Load available Whisper models
-    this.loadAvailableModels();
+    if (this.transcriptionAvailable) {
+      this.loadAvailableModels();
+    }
   }
 
   loadAvailableModels() {

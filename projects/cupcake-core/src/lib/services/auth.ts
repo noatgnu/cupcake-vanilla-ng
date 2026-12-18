@@ -8,6 +8,7 @@ import { resetRefreshState } from '../interceptors';
 export interface CupcakeCoreConfig {
   apiUrl: string;
   websocketUrl?: string;
+  transcriptionAvailable?: boolean;
 }
 
 export const CUPCAKE_CORE_CONFIG = new InjectionToken<CupcakeCoreConfig>('CUPCAKE_CORE_CONFIG');
