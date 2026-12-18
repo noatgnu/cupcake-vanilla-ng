@@ -257,6 +257,7 @@
 :root .table th {
   font-weight: map-get($cupcake-font-weights, semibold);
   background-color: var(--cupcake-card-header-bg);
+  color: var(--cupcake-text);
   border-bottom: 2px solid var(--cupcake-table-border);
 }
 
