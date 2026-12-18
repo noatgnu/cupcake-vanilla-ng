@@ -7,7 +7,7 @@
         <input type="radio" name="mode" [checked]="mode() === modes.SignInAutomatic" (change)="choose(modes.SignInAutomatic)" />
         <div class="choice-body">
           <span class="choice-title">Sign in automatically</span>
-          <span class="choice-text">Cupcake opens signed in. Anyone using this computer account can use it.</span>
+          <span class="choice-text">Cupcake Vanilla opens signed in. Anyone using this computer account can use it.</span>
           @if (mode() === modes.SignInAutomatic) {
             <select id="account" class="field" [ngModel]="username()" (ngModelChange)="username.set($event); saved.set(false)">
               <option value="" disabled>Choose an account</option>
@@ -23,7 +23,7 @@
         <input type="radio" name="mode" [checked]="mode() === modes.SignInLogin" (change)="choose(modes.SignInLogin)" />
         <div class="choice-body">
           <span class="choice-title">Use the login screen</span>
-          <span class="choice-text">Cupcake asks for a username and password again when a sign-in runs out.</span>
+          <span class="choice-text">Cupcake Vanilla asks for a username and password again when a sign-in runs out.</span>
           @if (mode() === modes.SignInLogin) {
             <div class="days-row">
               <label for="sessionDays">A sign-in lasts</label>
