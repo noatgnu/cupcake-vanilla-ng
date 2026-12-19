@@ -29,6 +29,13 @@
   --native-shadow: 0 0 0 0.5px var(--native-control-edge), 0 0.5px 1px rgba(0, 0, 0, 0.12);
   --native-elevation: rgba(0, 0, 0, 0.08);
   --native-elevation-lg: rgba(0, 0, 0, 0.18);
+  --native-accent-hover: color-mix(in srgb, var(--native-accent) 88%, black);
+  --native-accent-pressed: color-mix(in srgb, var(--native-accent) 80%, black);
+  --native-field-shadow: 0 0 0 0.5px var(--native-control-edge), inset 0 0.5px 1px rgba(0, 0, 0, 0.08);
+  --native-focus-outline: 3px solid color-mix(in srgb, var(--native-accent) 50%, transparent);
+  --native-focus-offset: 0;
+  --native-field-focus-outline: var(--native-focus-outline);
+  --native-field-focus-shadow: var(--native-field-shadow);
 }
 
 @mixin native-dark-tokens {
@@ -63,10 +70,23 @@
   --native-elevation-lg: rgba(0, 0, 0, 0.5);
 }
 
+@mixin native-windows-common {
+  --native-accent-hover: color-mix(in srgb, var(--native-accent) 90%, var(--native-window));
+  --native-accent-pressed: color-mix(in srgb, var(--native-accent) 80%, var(--native-window));
+  --native-focus-offset: 1px;
+  --native-field-focus-outline: none;
+  --native-field-focus-shadow: 0 0 0 1px var(--native-control-edge), inset 0 -2px 0 var(--native-accent);
+}
+
 @mixin native-windows-light {
   --native-window: #f3f3f3;
-  --native-control-edge: rgba(0, 0, 0, 0.12);
-  --native-shadow: 0 0 0 1px var(--native-control-edge), 0 1px 0 rgba(0, 0, 0, 0.08);
+  --native-control: #fbfbfb;
+  --native-control-hover: #f6f6f6;
+  --native-control-edge: rgba(0, 0, 0, 0.1);
+  --native-shadow: 0 0 0 1px var(--native-control-edge), inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+  --native-field-shadow: 0 0 0 1px var(--native-control-edge), inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+  --native-focus-outline: 2px solid rgba(0, 0, 0, 0.9);
+  @include native-windows-common;
 }
 
 @mixin native-windows-dark {
@@ -75,7 +95,10 @@
   --native-control: rgba(255, 255, 255, 0.06);
   --native-control-hover: rgba(255, 255, 255, 0.09);
   --native-control-edge: rgba(255, 255, 255, 0.07);
-  --native-shadow: 0 0 0 1px var(--native-control-edge);
+  --native-shadow: 0 0 0 1px var(--native-control-edge), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --native-field-shadow: 0 0 0 1px var(--native-control-edge), inset 0 -1px 0 rgba(255, 255, 255, 0.55);
+  --native-focus-outline: 2px solid rgba(255, 255, 255, 0.9);
+  @include native-windows-common;
 }
 
 @mixin native-linux-light {
@@ -232,6 +255,51 @@ html.theme-native {
   &.dark-mode {
     @include native-mappings;
     @include native-dark-all;
+  }
+}
+
+html.theme-native[data-platform='windows'] {
+  .btn:focus-visible,
+  .btn-check:focus-visible + .btn,
+  .form-check-input:focus-visible,
+  .nav-link:focus-visible,
+  .page-link:focus-visible,
+  .dropdown-item:focus-visible,
+  .list-group-item-action:focus-visible,
+  a:focus-visible {
+    box-shadow: none;
+    outline: var(--native-focus-outline);
+    outline-offset: var(--native-focus-offset);
+  }
+
+  .form-control:focus,
+  .form-select:focus {
+    border-color: var(--bs-border-color);
+    box-shadow: inset 0 -2px 0 var(--native-accent);
+  }
+
+  .btn-primary {
+    --bs-btn-hover-bg: var(--native-accent-hover);
+    --bs-btn-hover-border-color: var(--native-accent-hover);
+    --bs-btn-active-bg: var(--native-accent-pressed);
+    --bs-btn-active-border-color: var(--native-accent-pressed);
+  }
+
+  .btn-secondary,
+  .btn-outline-secondary,
+  .btn-light {
+    --bs-btn-color: var(--native-label);
+    --bs-btn-bg: var(--native-control);
+    --bs-btn-border-color: var(--native-control-edge);
+    --bs-btn-hover-color: var(--native-label);
+    --bs-btn-hover-bg: var(--native-control-hover);
+    --bs-btn-hover-border-color: var(--native-control-edge);
+    --bs-btn-active-color: var(--native-secondary);
+    --bs-btn-active-bg: var(--native-hover);
+    --bs-btn-active-border-color: var(--native-control-edge);
+    --bs-btn-disabled-color: var(--native-tertiary);
+    --bs-btn-disabled-bg: var(--native-control);
+    --bs-btn-disabled-border-color: var(--native-control-edge);
   }
 }
 
