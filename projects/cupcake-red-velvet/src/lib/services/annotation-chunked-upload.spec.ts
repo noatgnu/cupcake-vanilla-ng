@@ -143,6 +143,44 @@ describe('AnnotationChunkedUploadService (Red Velvet)', () => {
     });
   });
 
+  describe('Choosing whether a recording is transcribed', () => {
+    it('tells the server not to transcribe a small session recording', async () => {
+      const file = new File([new Blob(['audio'])], 'note.m4a', { type: 'audio/mp4' });
+
+      const done = firstValueFrom(service.uploadSessionAnnotationFileInChunks(file, 48, 1024 * 1024, {
+        annotationType: 'audio',
+        autoTranscribe: false
+      }));
+      await waitForMicrotasks();
+
+      const req = httpMock.expectOne('/api/upload/session-annotation-chunks/');
+      const formData = req.request.body as FormData;
+      expect(formData.get('session_id')).toBe('48');
+      expect(formData.get('auto_transcribe')).toBe('false');
+      req.flush({ message: 'Upload complete' });
+      await done;
+    });
+
+    it('sends the choice with the last request of a large step recording', async () => {
+      const file = new File([new Blob(['abcdef'])], 'long.m4a', { type: 'audio/mp4' });
+
+      const done = firstValueFrom(service.uploadStepAnnotationFileInChunks(file, 48, 107, 4, {
+        annotationType: 'audio',
+        autoTranscribe: false
+      }));
+      await waitForMicrotasks();
+      httpMock.expectOne('/api/upload/step-annotation-chunks/').flush({ id: 'u1', offset: 4 });
+      await waitForMicrotasks();
+      httpMock.expectOne('/api/upload/step-annotation-chunks/u1/').flush({ id: 'u1', offset: 6 });
+      await waitForMicrotasks();
+
+      const completion = httpMock.expectOne(req => req.url === '/api/upload/step-annotation-chunks/u1/' && (req.body as FormData).has('sha256'));
+      expect((completion.request.body as FormData).get('auto_transcribe')).toBe('false');
+      completion.flush({ message: 'Upload complete' });
+      await done;
+    });
+  });
+
   describe('Session Annotation Folder Upload', () => {
     it('should upload small file (< 1MB) with SHA-256 checksum', async () => {
       const fileContent = 'session folder test file';

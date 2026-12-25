@@ -109,6 +109,7 @@ export class AnnotationChunkedUploadService extends BaseApiService {
       folderId?: number;
       annotation?: string;
       annotationType?: string;
+      autoTranscribe?: boolean;
       onProgress?: (progress: number) => void;
     }
   ): Observable<AnnotationChunkedUploadCompletionResponse> {
@@ -126,7 +127,8 @@ export class AnnotationChunkedUploadService extends BaseApiService {
           stepId: stepId,
           folderId: options?.folderId,
           annotation: options?.annotation,
-          annotationType: options?.annotationType
+          annotationType: options?.annotationType,
+          autoTranscribe: options?.autoTranscribe
         }).subscribe({
           next: (result) => {
             subscriber.next(result);
@@ -147,7 +149,8 @@ export class AnnotationChunkedUploadService extends BaseApiService {
               stepId: stepId,
               folderId: options?.folderId,
               annotation: options?.annotation,
-              annotationType: options?.annotationType
+              annotationType: options?.annotationType,
+              autoTranscribe: options?.autoTranscribe
             }).subscribe({
               next: (result) => {
                 subscriber.next(result);
@@ -175,7 +178,8 @@ export class AnnotationChunkedUploadService extends BaseApiService {
             stepId: stepId,
             folderId: options?.folderId,
             annotation: options?.annotation,
-            annotationType: options?.annotationType
+            annotationType: options?.annotationType,
+            autoTranscribe: options?.autoTranscribe
           }, uploadId, offset, totalSize).subscribe({
             next: (response) => {
               uploadId = response.id;
@@ -223,6 +227,9 @@ export class AnnotationChunkedUploadService extends BaseApiService {
         }
         if (request.annotationType) {
           formData.append('annotation_type', request.annotationType);
+        }
+        if (request.autoTranscribe !== undefined) {
+          formData.append('auto_transcribe', request.autoTranscribe.toString());
         }
         formData.append('sha256', hash);
 
@@ -319,6 +326,7 @@ export class AnnotationChunkedUploadService extends BaseApiService {
       folderId?: number;
       annotation?: string;
       annotationType?: string;
+      autoTranscribe?: boolean;
       onProgress?: (progress: number) => void;
     }
   ): Observable<AnnotationChunkedUploadCompletionResponse> {
@@ -335,7 +343,8 @@ export class AnnotationChunkedUploadService extends BaseApiService {
           sessionId: sessionId,
           folderId: options?.folderId,
           annotation: options?.annotation,
-          annotationType: options?.annotationType
+          annotationType: options?.annotationType,
+          autoTranscribe: options?.autoTranscribe
         }).subscribe({
           next: (result) => {
             subscriber.next(result);
@@ -355,7 +364,8 @@ export class AnnotationChunkedUploadService extends BaseApiService {
               sessionId: sessionId,
               folderId: options?.folderId,
               annotation: options?.annotation,
-              annotationType: options?.annotationType
+              annotationType: options?.annotationType,
+              autoTranscribe: options?.autoTranscribe
             }).subscribe({
               next: (result) => {
                 subscriber.next(result);
@@ -382,7 +392,8 @@ export class AnnotationChunkedUploadService extends BaseApiService {
             sessionId: sessionId,
             folderId: options?.folderId,
             annotation: options?.annotation,
-            annotationType: options?.annotationType
+            annotationType: options?.annotationType,
+            autoTranscribe: options?.autoTranscribe
           }, uploadId, offset, totalSize).subscribe({
             next: (response) => {
               uploadId = response.id;
@@ -429,6 +440,9 @@ export class AnnotationChunkedUploadService extends BaseApiService {
         }
         if (request.annotationType) {
           formData.append('annotation_type', request.annotationType);
+        }
+        if (request.autoTranscribe !== undefined) {
+          formData.append('auto_transcribe', request.autoTranscribe.toString());
         }
         formData.append('sha256', hash);
 
@@ -521,6 +535,7 @@ export class AnnotationChunkedUploadService extends BaseApiService {
     options?: {
       annotation?: string;
       annotationType?: string;
+      autoTranscribe?: boolean;
       onProgress?: (progress: number) => void;
     }
   ): Observable<AnnotationChunkedUploadCompletionResponse> {
@@ -537,7 +552,8 @@ export class AnnotationChunkedUploadService extends BaseApiService {
           sessionId: sessionId,
           folderId: folderId,
           annotation: options?.annotation,
-          annotationType: options?.annotationType
+          annotationType: options?.annotationType,
+          autoTranscribe: options?.autoTranscribe
         }).subscribe({
           next: (result) => {
             subscriber.next(result);
@@ -557,7 +573,8 @@ export class AnnotationChunkedUploadService extends BaseApiService {
               sessionId: sessionId,
               folderId: folderId,
               annotation: options?.annotation,
-              annotationType: options?.annotationType
+              annotationType: options?.annotationType,
+              autoTranscribe: options?.autoTranscribe
             }).subscribe({
               next: (result) => {
                 subscriber.next(result);
@@ -584,7 +601,8 @@ export class AnnotationChunkedUploadService extends BaseApiService {
             sessionId: sessionId,
             folderId: folderId,
             annotation: options?.annotation,
-            annotationType: options?.annotationType
+            annotationType: options?.annotationType,
+            autoTranscribe: options?.autoTranscribe
           }, uploadId, offset, totalSize).subscribe({
             next: (response) => {
               uploadId = response.id;
@@ -629,6 +647,9 @@ export class AnnotationChunkedUploadService extends BaseApiService {
         }
         if (request.annotationType) {
           formData.append('annotation_type', request.annotationType);
+        }
+        if (request.autoTranscribe !== undefined) {
+          formData.append('auto_transcribe', request.autoTranscribe.toString());
         }
         formData.append('sha256', hash);
 
