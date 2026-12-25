@@ -173,4 +173,9 @@ describe('Requests sent to the CUPCAKE Red Velvet backend', () => {
     TestBed.inject(SessionAnnotationFolderService).attachFolderToSession(48, 6).subscribe();
     expectRequest('POST', '/session-annotation-folders/', { session: 48, folder: 6 }, { id: 1 });
   });
+
+  it('reads the reagents of every step of a protocol in one request', () => {
+    TestBed.inject(StepReagentService).getReagentsByProtocol(43).subscribe(page => expect(page.count).toBe(0));
+    expectRequest('GET', '/step-reagents/?protocol=43&limit=500&offset=0', null, { count: 0, results: [] });
+  });
 });

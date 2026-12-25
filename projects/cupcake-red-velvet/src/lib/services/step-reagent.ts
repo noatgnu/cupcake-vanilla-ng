@@ -9,6 +9,7 @@ import {
 
 export interface StepReagentQueryParams {
   step?: number;
+  protocol?: number;
   reagent?: number;
   scalable?: boolean;
   limit?: number;
@@ -96,6 +97,10 @@ export class StepReagentService extends BaseApiService {
    */
   getReagentsByStep(stepId: number): Observable<PaginatedResponse<StepReagent>> {
     return this.getStepReagents({ step: stepId });
+  }
+
+  getReagentsByProtocol(protocolId: number, limit = 500, offset = 0): Observable<PaginatedResponse<StepReagent>> {
+    return this.getStepReagents({ protocol: protocolId, limit, offset });
   }
 
   /**

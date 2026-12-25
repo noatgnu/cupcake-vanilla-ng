@@ -16,7 +16,7 @@ export interface ProtocolStep extends BaseTimestampedModel, RemoteSystemModel {
   protocol: number;
   stepId?: string;
   stepDescription?: string;
-  stepSection?: string;
+  stepSection?: number | null;
   sectionDescription?: string;
   stepDuration?: number;
   order: number;
