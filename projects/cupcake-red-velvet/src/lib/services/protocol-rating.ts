@@ -93,4 +93,13 @@ export class ProtocolRatingService extends BaseApiService {
   getRatingsByDuration(duration: number): Observable<PaginatedResponse<ProtocolRating>> {
     return this.getProtocolRatings({ durationRating: duration });
   }
+
+  getMyRatings(): Observable<ProtocolRating[]> {
+    return this.get<ProtocolRating[]>(`${this.apiUrl}/ratings/my_ratings/`);
+  }
+
+  rateProtocol(protocolId: number, complexityRating: number, durationRating: number): Observable<{ message: string; rating: ProtocolRating }> {
+    return this.post<{ message: string; rating: ProtocolRating }>(`${this.apiUrl}/ratings/rate_protocol/`,
+      { protocolId, complexityRating, durationRating });
+  }
 }

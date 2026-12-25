@@ -68,4 +68,18 @@ export class SessionAnnotationService extends BaseApiService {
   removeMetadataColumn(sessionAnnotationId: number, columnId: number): Observable<any> {
     return this.delete<any>(`${this.apiUrl}/session-annotations/${sessionAnnotationId}/remove_metadata_column/${columnId}/`);
   }
+
+  retriggerTranscription(sessionAnnotationId: number): Observable<{ message: string; annotationId: number }> {
+    return this.post<{ message: string; annotationId: number }>(
+      `${this.apiUrl}/session-annotations/${sessionAnnotationId}/retrigger_transcription/`, {});
+  }
+
+  getMetadataColumns<T = Record<string, unknown>>(sessionAnnotationId: number): Observable<T[]> {
+    return this.get<T[]>(`${this.apiUrl}/session-annotations/${sessionAnnotationId}/metadata_columns/`);
+  }
+
+  updateColumnValue(sessionAnnotationId: number, columnId: number, value: string): Observable<{ message: string }> {
+    return this.patch<{ message: string }>(
+      `${this.apiUrl}/session-annotations/${sessionAnnotationId}/update_column_value/${columnId}/`, { value });
+  }
 }

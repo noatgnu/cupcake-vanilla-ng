@@ -87,3 +87,8 @@ export interface AnnotationUpdateRequest {
   translation?: string;
   scratched?: boolean;
 }
+
+export interface AnnotationFolderContents {
+  folders: AnnotationFolder[];
+  annotations: Annotation[];
+}

@@ -2,7 +2,7 @@ import { Injectable, signal, computed, inject } from '@angular/core';
 import { Observable, interval } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { BaseApiService } from './base-api';
-import { SiteConfig } from '../models/site-config';
+import { SiteConfig, WhisperModel } from '../models/site-config';
 import { DemoModeService } from './demo-mode';
 
 @Injectable({
@@ -139,8 +139,8 @@ export class SiteConfigService extends BaseApiService {
     return this._siteConfig().enableOrcidLogin === true;
   }
 
-  getAvailableWhisperModels(): Observable<{models: any[], count: number}> {
-    return this.get<{models: any[], count: number}>(`${this.apiUrl}/site-config/available_whisper_models/`);
+  getAvailableWhisperModels(): Observable<{models: WhisperModel[], count: number}> {
+    return this.get<{models: WhisperModel[], count: number}>(`${this.apiUrl}/site-config/available_whisper_models/`);
   }
 
   refreshWhisperModels(): Observable<{status: string, message: string, job_id: string}> {

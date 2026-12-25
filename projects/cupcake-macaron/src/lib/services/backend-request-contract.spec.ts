@@ -6,7 +6,8 @@ import { InstrumentJobService } from './instrument-job';
 import { InstrumentJobAnnotationService } from './instrument-job-annotation';
 import { ReagentSubscriptionService } from './reagent-subscription';
 import { ReagentActionService } from './reagent-action';
-import { ActionType } from '../models';
+import { ReagentService } from './reagent';
+import { ActionType, ReagentAlertType } from '../models';
 
 const API = 'http://localhost:8000/api/v1';
 
@@ -70,5 +71,14 @@ describe('Requests sent to the CUPCAKE Macaron backend', () => {
       step_reagent: 9
     });
     request.flush({ id: 1, action_type: 'reserve', reagent: 4, quantity: 2, step_reagent: 9 });
+  });
+
+  it('sends a test stock alert for a stored reagent', () => {
+    TestBed.inject(ReagentService).sendTestNotification(3, ReagentAlertType.LOW_STOCK, 8)
+      .subscribe(result => expect(result.notificationType).toBe('low_stock'));
+    const req = httpMock.expectOne(`${API}/stored-reagents/3/send_test_notification/`);
+    expect(req.request.body).toEqual({ notification_type: 'low_stock', recipient_id: 8 });
+    req.flush({ success: true, message: 'sent', notification_type: 'low_stock' });
+    httpMock.match(r => r.url.endsWith('/site-config/public/')).forEach(r => r.flush({}));
   });
 });

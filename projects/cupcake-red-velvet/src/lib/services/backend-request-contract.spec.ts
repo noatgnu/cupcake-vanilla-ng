@@ -10,6 +10,11 @@ import { StepAnnotationService } from './step-annotation';
 import { StepVariationService } from './step-variation';
 import { TimeKeeperService } from './timekeeper';
 import { SessionAnnotationService } from './session-annotation';
+import { TranscriptionTermService } from './transcription-term';
+import { SessionService } from './session';
+import { ProtocolStepService } from './protocol-step';
+import { ProtocolSectionService } from './protocol-section';
+import { SessionAnnotationFolderService } from './session-annotation-folder';
 
 const API = 'http://localhost:8000/api/v1';
 
@@ -86,5 +91,86 @@ describe('Requests sent to the CUPCAKE Red Velvet backend', () => {
   it('removes a metadata column of a session annotation by column id', () => {
     TestBed.inject(SessionAnnotationService).removeMetadataColumn(6, 8).subscribe();
     expectRequest('DELETE', '/session-annotations/6/remove_metadata_column/8/', null);
+  });
+
+  it('lists the dictation terms of one protocol', () => {
+    TestBed.inject(TranscriptionTermService).getProtocolTerms(4).subscribe(page => {
+      expect(page.results[0].spokenForm).toBe('rab ten');
+      expect(page.results[0].canEdit).toBeTrue();
+    });
+    expectRequest('GET', '/transcription-terms/?scope=protocol&protocol=4', null, {
+      count: 1,
+      results: [{ id: 1, text: 'Rab10', spoken_form: 'rab ten', scope: 'protocol', project: null, protocol: 4, can_edit: true }]
+    });
+  });
+
+  it('creates a project dictation term with its spoken form', () => {
+    TestBed.inject(TranscriptionTermService)
+      .createTranscriptionTerm({ text: 'HEp-3', spokenForm: 'hep three', scope: 'project', project: 7 })
+      .subscribe();
+    expectRequest('POST', '/transcription-terms/',
+      { text: 'HEp-3', spoken_form: 'hep three', scope: 'project', project: 7 }, { id: 2 });
+  });
+
+  it('renames a dictation term without moving its scope', () => {
+    TestBed.inject(TranscriptionTermService).updateTranscriptionTerm(2, { text: 'HEp3' }).subscribe();
+    expectRequest('PATCH', '/transcription-terms/2/', { text: 'HEp3' }, { id: 2 });
+  });
+
+  it('deletes a dictation term', () => {
+    TestBed.inject(TranscriptionTermService).deleteTranscriptionTerm(2).subscribe();
+    expectRequest('DELETE', '/transcription-terms/2/', null);
+  });
+
+  it('asks the server to transcribe a session recording again', () => {
+    TestBed.inject(SessionAnnotationService).retriggerTranscription(9)
+      .subscribe(result => expect(result.annotationId).toBe(31));
+    expectRequest('POST', '/session-annotations/9/retrigger_transcription/', {}, { message: 'queued', annotation_id: 31 });
+  });
+
+  it('updates one metadata value of a session annotation', () => {
+    TestBed.inject(SessionAnnotationService).updateColumnValue(9, 3, 'HeLa').subscribe();
+    expectRequest('PATCH', '/session-annotations/9/update_column_value/3/', { value: 'HeLa' }, { message: 'ok' });
+  });
+
+  it('adds a protocol to a session by protocol id', () => {
+    TestBed.inject(SessionService).addProtocol(48, 43).subscribe();
+    expectRequest('POST', '/sessions/48/add_protocol/', { protocol_id: 43 }, { message: 'ok' });
+  });
+
+  it('rates a protocol through the rating action', () => {
+    TestBed.inject(ProtocolRatingService).rateProtocol(43, 3, 7)
+      .subscribe(result => expect(result.rating.id).toBe(1));
+    expectRequest('POST', '/ratings/rate_protocol/',
+      { protocol_id: 43, complexity_rating: 3, duration_rating: 7 }, { message: 'ok', rating: { id: 1 } });
+  });
+
+  it('reads the timer summary of a session', () => {
+    TestBed.inject(TimeKeeperService).getSessionSummary(48)
+      .subscribe(result => expect(result.totalDurationSeconds).toBe(5400));
+    expectRequest('GET', '/time-keepers/session_summary/?session_id=48', null,
+      { session_id: '48', total_timers: 2, total_duration_seconds: 5400, total_duration_formatted: '1:30:00' });
+  });
+
+  it('moves a step to a new position', () => {
+    TestBed.inject(ProtocolStepService).moveStepToOrder(12, 2).subscribe();
+    expectRequest('POST', '/steps/12/move_to_order/', { order: 2 }, { message: 'ok', step: { id: 12 } });
+  });
+
+  it('returns no step when a section is empty', () => {
+    let first: unknown = 'unset';
+    TestBed.inject(ProtocolSectionService).getFirstStep(5).subscribe(step => first = step);
+    expectRequest('GET', '/sections/5/first_step/', null, { message: 'No steps in this section' });
+    expect(first).toBeNull();
+  });
+
+  it('scales every reagent of a step', () => {
+    TestBed.inject(StepReagentService).bulkScaleReagents(12, 2.5).subscribe();
+    expectRequest('POST', '/step-reagents/bulk_scale_reagents/', { step_id: 12, scale_factor: 2.5 }, { message: 'ok' });
+  });
+
+  it('attaches an annotation folder to a session', () => {
+    TestBed.inject(SessionAnnotationFolderService).attachFolderToSession(48, 6).subscribe();
+    expectRequest('POST', '/session-annotation-folders/', { session: 48, folder: 6 }, { id: 1 });
   });
 });

@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { ResourceService } from './resource';
@@ -32,115 +32,35 @@ import {
   BulkPermissionRequest,
   RemoteHost,
   RemoteHostCreateRequest,
-  RemoteHostUpdateRequest
+  RemoteHostUpdateRequest,
+  AnnotationFolderContents
 } from '../models';
-import { CUPCAKE_CORE_CONFIG } from './auth';
+import { BaseApiService } from './base-api';
 
 @Injectable({
   providedIn: 'root'
 })
-export class ApiService {
-  private config = inject(CUPCAKE_CORE_CONFIG);
+export class ApiService extends BaseApiService {
   private resourceService = inject(ResourceService);
 
-  private get apiUrl(): string {
-    return this.config.apiUrl;
+  public override get<T>(url: string, options?: object): Observable<T> {
+    return super.get<T>(url, options);
   }
 
-  constructor(private http: HttpClient) {}
-
-  // ===== SYSTEMATIC CASE TRANSFORMATION METHODS =====
-
-  /**
-   * Transform camelCase object to snake_case for API requests
-   */
-  private transformToSnakeCase(obj: any): any {
-    if (obj === null || typeof obj !== 'object') {
-      return obj;
-    }
-
-    if (Array.isArray(obj)) {
-      return obj.map(item => this.transformToSnakeCase(item));
-    }
-
-    const transformed: any = {};
-    Object.entries(obj).forEach(([key, value]) => {
-      // Convert camelCase to snake_case
-      const snakeKey = key.replace(/([A-Z])/g, '_$1').toLowerCase();
-      transformed[snakeKey] = this.transformToSnakeCase(value);
-    });
-
-    return transformed;
+  public override post<T>(url: string, body: unknown, options?: object): Observable<T> {
+    return super.post<T>(url, body, options);
   }
 
-  /**
-   * Transform snake_case object to camelCase for TypeScript interfaces
-   */
-  private transformToCamelCase(obj: any): any {
-    if (obj === null || typeof obj !== 'object') {
-      return obj;
-    }
-
-    if (Array.isArray(obj)) {
-      return obj.map(item => this.transformToCamelCase(item));
-    }
-
-    const transformed: any = {};
-    Object.entries(obj).forEach(([key, value]) => {
-      // Convert snake_case to camelCase
-      const camelKey = key.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
-      transformed[camelKey] = this.transformToCamelCase(value);
-    });
-
-    return transformed;
+  public override put<T>(url: string, body: unknown, options?: object): Observable<T> {
+    return super.put<T>(url, body, options);
   }
 
-  /**
-   * Make HTTP GET request with automatic snake_case to camelCase transformation
-   */
-  public get<T>(url: string, options?: any): Observable<T> {
-    return this.http.get(url, options).pipe(
-      map(response => this.transformToCamelCase(response) as T)
-    );
+  public override patch<T>(url: string, body: unknown, options?: object): Observable<T> {
+    return super.patch<T>(url, body, options);
   }
 
-  /**
-   * Make HTTP POST request with automatic camelCase to snake_case transformation
-   */
-  public post<T>(url: string, body: any, options?: any): Observable<T> {
-    const transformedBody = this.transformToSnakeCase(body);
-    return this.http.post(url, transformedBody, options).pipe(
-      map(response => this.transformToCamelCase(response) as T)
-    );
-  }
-
-  /**
-   * Make HTTP PUT request with automatic camelCase to snake_case transformation
-   */
-  public put<T>(url: string, body: any, options?: any): Observable<T> {
-    const transformedBody = this.transformToSnakeCase(body);
-    return this.http.put(url, transformedBody, options).pipe(
-      map(response => this.transformToCamelCase(response) as T)
-    );
-  }
-
-  /**
-   * Make HTTP PATCH request with automatic camelCase to snake_case transformation
-   */
-  public patch<T>(url: string, body: any, options?: any): Observable<T> {
-    const transformedBody = this.transformToSnakeCase(body);
-    return this.http.patch(url, transformedBody, options).pipe(
-      map(response => this.transformToCamelCase(response) as T)
-    );
-  }
-
-  /**
-   * Make HTTP DELETE request with automatic snake_case to camelCase transformation
-   */
-  public delete<T>(url: string, options?: any): Observable<T> {
-    return this.http.delete(url, options).pipe(
-      map(response => this.transformToCamelCase(response) as T)
-    );
+  public override delete<T>(url: string, options?: object): Observable<T> {
+    return super.delete<T>(url, options);
   }
 
   // USER PROFILE
@@ -154,11 +74,13 @@ export class ApiService {
   // ===================================================================
 
   getSiteConfig(): Observable<SiteConfig[]> {
-    return this.http.get<SiteConfig[]>(`${this.apiUrl}/site_config/`);
+    return this.get<{ results: SiteConfig[] }>(`${this.apiUrl}/site-config/`).pipe(
+      map(response => response.results)
+    );
   }
 
   updateSiteConfig(id: number, config: Partial<SiteConfig>): Observable<SiteConfig> {
-    return this.http.patch<SiteConfig>(`${this.apiUrl}/site_config/${id}/`, config);
+    return this.patch<SiteConfig>(`${this.apiUrl}/site-config/${id}/`, config);
   }
 
   // ===================================================================
@@ -293,16 +215,8 @@ export class ApiService {
     limit?: number;
     offset?: number;
   }): Observable<{count: number, results: AnnotationFolder[]}> {
-    let httpParams = new HttpParams();
-    if (params) {
-      Object.keys(params).forEach(key => {
-        const value = params[key as keyof typeof params];
-        if (value !== undefined && value !== null) {
-          httpParams = httpParams.set(key, value.toString());
-        }
-      });
-    }
-    return this.http.get<any>(`${this.apiUrl}/annotation-folders/`, { params: httpParams }).pipe(
+    const httpParams = this.buildHttpParams(params);
+    return this.get<any>(`${this.apiUrl}/annotation-folders/`, { params: httpParams }).pipe(
       map(response => ({
         ...response,
         results: response.results.map((folder: any) => this.resourceService.transformLegacyResource(folder))
@@ -311,27 +225,65 @@ export class ApiService {
   }
 
   getAnnotationFolder(id: number): Observable<AnnotationFolder> {
-    return this.http.get<any>(`${this.apiUrl}/annotation-folders/${id}/`).pipe(
+    return this.get<any>(`${this.apiUrl}/annotation-folders/${id}/`).pipe(
       map(response => this.resourceService.transformLegacyResource(response))
     );
   }
 
   createAnnotationFolder(folderData: AnnotationFolderCreateRequest): Observable<AnnotationFolder> {
-    const preparedData = this.resourceService.prepareForAPI(folderData);
-    return this.http.post<any>(`${this.apiUrl}/annotation-folders/`, preparedData).pipe(
+    return this.post<any>(`${this.apiUrl}/annotation-folders/`, folderData).pipe(
       map(response => this.resourceService.transformLegacyResource(response))
     );
   }
 
   updateAnnotationFolder(id: number, folderData: AnnotationFolderUpdateRequest): Observable<AnnotationFolder> {
-    const preparedData = this.resourceService.prepareForAPI(folderData);
-    return this.http.patch<any>(`${this.apiUrl}/annotation-folders/${id}/`, preparedData).pipe(
+    return this.patch<any>(`${this.apiUrl}/annotation-folders/${id}/`, folderData).pipe(
       map(response => this.resourceService.transformLegacyResource(response))
     );
   }
 
   deleteAnnotationFolder(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/annotation-folders/${id}/`);
+    return this.delete<void>(`${this.apiUrl}/annotation-folders/${id}/`);
+  }
+
+  getRootAnnotationFolders(params?: { isSharedDocumentFolder?: boolean; search?: string; limit?: number; offset?: number }): Observable<{count: number, results: AnnotationFolder[]}> {
+    return this.get<{count: number, results: any[]}>(`${this.apiUrl}/annotation-folders/root_folders/`,
+      { params: this.buildHttpParams(params) }).pipe(
+      map(response => ({
+        ...response,
+        results: response.results.map(folder => this.resourceService.transformLegacyResource<AnnotationFolder>(folder))
+      }))
+    );
+  }
+
+  getAnnotationFolderContents(id: number): Observable<AnnotationFolderContents> {
+    return this.get<{ folders: any[]; annotations: any[] }>(`${this.apiUrl}/annotation-folders/${id}/children/`).pipe(
+      map(response => ({
+        folders: response.folders.map(folder => this.resourceService.transformLegacyResource<AnnotationFolder>(folder)),
+        annotations: response.annotations.map(annotation => this.resourceService.transformLegacyResource<Annotation>(annotation))
+      }))
+    );
+  }
+
+  createChildAnnotationFolder(parentId: number, folderData: AnnotationFolderCreateRequest): Observable<AnnotationFolder> {
+    return this.post<any>(`${this.apiUrl}/annotation-folders/${parentId}/create_child_folder/`,
+      folderData).pipe(
+      map(response => this.resourceService.transformLegacyResource<AnnotationFolder>(response))
+    );
+  }
+
+  getAnnotationsByFolder(folderId: number, params?: { annotationType?: string; scratched?: boolean; limit?: number; offset?: number }): Observable<{count: number, results: Annotation[]}> {
+    return this.get<{count: number, results: any[]}>(`${this.apiUrl}/annotations/by_folder/`,
+      { params: this.buildHttpParams({ folderId, ...params }) }).pipe(
+      map(response => ({
+        ...response,
+        results: response.results.map(annotation => this.resourceService.transformLegacyResource<Annotation>(annotation))
+      }))
+    );
+  }
+
+  toggleAnnotationScratch(id: number): Observable<{ message: string; scratched: boolean }> {
+    return this.post<{ message: string; scratched: boolean }>(`${this.apiUrl}/annotations/${id}/toggle_scratch/`, {});
   }
 
   /**
@@ -355,16 +307,8 @@ export class ApiService {
     limit?: number;
     offset?: number;
   }): Observable<{count: number, results: Annotation[]}> {
-    let httpParams = new HttpParams();
-    if (params) {
-      Object.keys(params).forEach(key => {
-        const value = params[key as keyof typeof params];
-        if (value !== undefined && value !== null) {
-          httpParams = httpParams.set(key, value.toString());
-        }
-      });
-    }
-    return this.http.get<any>(`${this.apiUrl}/annotations/`, { params: httpParams }).pipe(
+    const httpParams = this.buildHttpParams(params);
+    return this.get<any>(`${this.apiUrl}/annotations/`, { params: httpParams }).pipe(
       map(response => ({
         ...response,
         results: response.results.map((annotation: any) => this.resourceService.transformLegacyResource(annotation))
@@ -385,7 +329,7 @@ export class ApiService {
    * provides cleaner access control and better context.
    */
   getAnnotation(id: number): Observable<Annotation> {
-    return this.http.get<any>(`${this.apiUrl}/annotations/${id}/`).pipe(
+    return this.get<any>(`${this.apiUrl}/annotations/${id}/`).pipe(
       map(response => this.resourceService.transformLegacyResource(response))
     );
   }
@@ -407,14 +351,15 @@ export class ApiService {
     Object.keys(annotationData).forEach(key => {
       const value = (annotationData as any)[key];
       if (value !== undefined && value !== null) {
+        const field = key.replace(/([A-Z])/g, '_$1').toLowerCase();
         if (key === 'file' && value instanceof File) {
-          formData.append(key, value);
+          formData.append(field, value);
         } else {
-          formData.append(key, value.toString());
+          formData.append(field, value.toString());
         }
       }
     });
-    return this.http.post<any>(`${this.apiUrl}/annotations/`, formData).pipe(
+    return this.post<any>(`${this.apiUrl}/annotations/`, formData).pipe(
       map(response => this.resourceService.transformLegacyResource(response))
     );
   }
@@ -427,8 +372,7 @@ export class ApiService {
    * permissions. However, using specialized services provides better context and access control.
    */
   updateAnnotation(id: number, annotationData: AnnotationUpdateRequest): Observable<Annotation> {
-    const preparedData = this.resourceService.prepareForAPI(annotationData);
-    return this.http.patch<any>(`${this.apiUrl}/annotations/${id}/`, preparedData).pipe(
+    return this.patch<any>(`${this.apiUrl}/annotations/${id}/`, annotationData).pipe(
       map(response => this.resourceService.transformLegacyResource(response))
     );
   }
@@ -446,7 +390,7 @@ export class ApiService {
    * provides clearer intent and better access control context.
    */
   deleteAnnotation(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/annotations/${id}/`);
+    return this.delete<void>(`${this.apiUrl}/annotations/${id}/`);
   }
 
   // RESOURCE PERMISSIONS
@@ -459,16 +403,8 @@ export class ApiService {
     limit?: number;
     offset?: number;
   }): Observable<{count: number, results: ResourcePermission[]}> {
-    let httpParams = new HttpParams();
-    if (params) {
-      Object.keys(params).forEach(key => {
-        const value = params[key as keyof typeof params];
-        if (value !== undefined && value !== null) {
-          httpParams = httpParams.set(key, value.toString());
-        }
-      });
-    }
-    return this.http.get<any>(`${this.apiUrl}/resource-permissions/`, { params: httpParams }).pipe(
+    const httpParams = this.buildHttpParams(params);
+    return this.get<any>(`${this.apiUrl}/resource-permissions/`, { params: httpParams }).pipe(
       map(response => ({
         ...response,
         results: response.results.map((permission: any) => this.resourceService.transformLegacyResource(permission))
@@ -477,32 +413,29 @@ export class ApiService {
   }
 
   getResourcePermission(id: number): Observable<ResourcePermission> {
-    return this.http.get<any>(`${this.apiUrl}/resource-permissions/${id}/`).pipe(
+    return this.get<any>(`${this.apiUrl}/resource-permissions/${id}/`).pipe(
       map(response => this.resourceService.transformLegacyResource(response))
     );
   }
 
   createResourcePermission(permissionData: ResourcePermissionCreateRequest): Observable<ResourcePermission> {
-    const preparedData = this.resourceService.prepareForAPI(permissionData);
-    return this.http.post<any>(`${this.apiUrl}/resource-permissions/`, preparedData).pipe(
+    return this.post<any>(`${this.apiUrl}/resource-permissions/`, permissionData).pipe(
       map(response => this.resourceService.transformLegacyResource(response))
     );
   }
 
   updateResourcePermission(id: number, permissionData: ResourcePermissionUpdateRequest): Observable<ResourcePermission> {
-    const preparedData = this.resourceService.prepareForAPI(permissionData);
-    return this.http.patch<any>(`${this.apiUrl}/resource-permissions/${id}/`, preparedData).pipe(
+    return this.patch<any>(`${this.apiUrl}/resource-permissions/${id}/`, permissionData).pipe(
       map(response => this.resourceService.transformLegacyResource(response))
     );
   }
 
   deleteResourcePermission(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/resource-permissions/${id}/`);
+    return this.delete<void>(`${this.apiUrl}/resource-permissions/${id}/`);
   }
 
   createBulkPermissions(bulkData: BulkPermissionRequest): Observable<{created: ResourcePermission[], errors: any[]}> {
-    const preparedData = this.resourceService.prepareForAPI(bulkData);
-    return this.http.post<any>(`${this.apiUrl}/resource-permissions/bulk_create/`, preparedData).pipe(
+    return this.post<any>(`${this.apiUrl}/resource-permissions/bulk_create/`, bulkData).pipe(
       map(response => ({
         ...response,
         created: response.created.map((permission: any) => this.resourceService.transformLegacyResource(permission))
@@ -511,10 +444,8 @@ export class ApiService {
   }
 
   getResourcePermissionsByResource(resourceContentType: number, resourceObjectId: number): Observable<ResourcePermission[]> {
-    const httpParams = new HttpParams()
-      .set('resourceContentType', resourceContentType.toString())
-      .set('resourceObjectId', resourceObjectId.toString());
-    return this.http.get<any[]>(`${this.apiUrl}/resource-permissions/by_resource/`, { params: httpParams }).pipe(
+    const httpParams = this.buildHttpParams({ resourceContentType, resourceObjectId });
+    return this.get<any[]>(`${this.apiUrl}/resource-permissions/by_resource/`, { params: httpParams }).pipe(
       map(permissions => permissions.map(permission => this.resourceService.transformLegacyResource(permission)))
     );
   }
@@ -528,16 +459,8 @@ export class ApiService {
     limit?: number;
     offset?: number;
   }): Observable<{count: number, results: RemoteHost[]}> {
-    let httpParams = new HttpParams();
-    if (params) {
-      Object.keys(params).forEach(key => {
-        const value = params[key as keyof typeof params];
-        if (value !== undefined && value !== null) {
-          httpParams = httpParams.set(key, value.toString());
-        }
-      });
-    }
-    return this.http.get<any>(`${this.apiUrl}/remote-hosts/`, { params: httpParams }).pipe(
+    const httpParams = this.buildHttpParams(params);
+    return this.get<any>(`${this.apiUrl}/remote-hosts/`, { params: httpParams }).pipe(
       map(response => ({
         ...response,
         results: response.results.map((host: any) => this.resourceService.transformLegacyResource(host))
@@ -546,30 +469,28 @@ export class ApiService {
   }
 
   getRemoteHost(id: number): Observable<RemoteHost> {
-    return this.http.get<any>(`${this.apiUrl}/remote-hosts/${id}/`).pipe(
+    return this.get<any>(`${this.apiUrl}/remote-hosts/${id}/`).pipe(
       map(response => this.resourceService.transformLegacyResource(response))
     );
   }
 
   createRemoteHost(hostData: RemoteHostCreateRequest): Observable<RemoteHost> {
-    const preparedData = this.resourceService.prepareForAPI(hostData);
-    return this.http.post<any>(`${this.apiUrl}/remote-hosts/`, preparedData).pipe(
+    return this.post<any>(`${this.apiUrl}/remote-hosts/`, hostData).pipe(
       map(response => this.resourceService.transformLegacyResource(response))
     );
   }
 
   updateRemoteHost(id: number, hostData: RemoteHostUpdateRequest): Observable<RemoteHost> {
-    const preparedData = this.resourceService.prepareForAPI(hostData);
-    return this.http.patch<any>(`${this.apiUrl}/remote-hosts/${id}/`, preparedData).pipe(
+    return this.patch<any>(`${this.apiUrl}/remote-hosts/${id}/`, hostData).pipe(
       map(response => this.resourceService.transformLegacyResource(response))
     );
   }
 
   deleteRemoteHost(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/remote-hosts/${id}/`);
+    return this.delete<void>(`${this.apiUrl}/remote-hosts/${id}/`);
   }
 
   testRemoteHostConnection(id: number): Observable<{success: boolean, message: string}> {
-    return this.http.post<{success: boolean, message: string}>(`${this.apiUrl}/remote-hosts/${id}/test_connection/`, {});
+    return this.post<{success: boolean, message: string}>(`${this.apiUrl}/remote-hosts/${id}/test_connection/`, {});
   }
 }

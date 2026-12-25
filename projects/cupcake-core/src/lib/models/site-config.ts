@@ -14,8 +14,16 @@ export interface UIFeatures {
   show_billing?: boolean;
 }
 
+export interface WhisperModel {
+  path: string;
+  name: string;
+  size: string;
+  sizeBytes: number;
+}
+
 export interface SiteConfig extends BaseTimestampedModel {
   siteName: string;
+  availableWhisperModels?: WhisperModel[];
   logoUrl?: string;
   logoImage?: string;
   primaryColor?: string;

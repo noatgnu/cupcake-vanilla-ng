@@ -285,12 +285,8 @@ export class ReagentService extends BaseApiService {
     notificationType: ReagentAlertType,
     recipientId?: number
   ): Observable<{ success: boolean; message: string; notificationType: string }> {
-    const body: any = { notification_type: notificationType };
-    if (recipientId !== undefined) {
-      body.recipient_id = recipientId;
-    }
-    return this.http.post<{ success: boolean; message: string; notificationType: string }>(
-      `${this.apiUrl}/stored-reagents/${id}/send_test_notification/`, body
+    return this.post<{ success: boolean; message: string; notificationType: string }>(
+      `${this.apiUrl}/stored-reagents/${id}/send_test_notification/`, { notificationType, recipientId }
     );
   }
 

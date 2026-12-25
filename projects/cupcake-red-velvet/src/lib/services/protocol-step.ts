@@ -89,4 +89,28 @@ export class ProtocolStepService extends BaseApiService {
   getStepsBySection(sectionId: number): Observable<PaginatedResponse<ProtocolStep>> {
     return this.getProtocolSteps({ stepSection: sectionId });
   }
+
+  moveStepUp(id: number): Observable<{ message: string; step: ProtocolStep }> {
+    return this.post<{ message: string; step: ProtocolStep }>(`${this.apiUrl}/steps/${id}/move_up/`, {});
+  }
+
+  moveStepDown(id: number): Observable<{ message: string; step: ProtocolStep }> {
+    return this.post<{ message: string; step: ProtocolStep }>(`${this.apiUrl}/steps/${id}/move_down/`, {});
+  }
+
+  moveStepToOrder(id: number, order: number): Observable<{ message: string; step: ProtocolStep }> {
+    return this.post<{ message: string; step: ProtocolStep }>(`${this.apiUrl}/steps/${id}/move_to_order/`, { order });
+  }
+
+  getNextSteps(id: number): Observable<ProtocolStep[]> {
+    return this.get<ProtocolStep[]>(`${this.apiUrl}/steps/${id}/next_steps/`);
+  }
+
+  getBranchSteps(id: number): Observable<ProtocolStep[]> {
+    return this.get<ProtocolStep[]>(`${this.apiUrl}/steps/${id}/branch_steps/`);
+  }
+
+  reorderStepsByLinkedList(): Observable<{ message: string }> {
+    return this.post<{ message: string }>(`${this.apiUrl}/steps/reorder_by_linked_list/`, {});
+  }
 }

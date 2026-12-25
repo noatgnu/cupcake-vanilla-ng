@@ -26,6 +26,7 @@ export interface BlockDevice {
 
 export interface BackupLog {
   id: number;
+  triggeredBy?: number | null;
   backupType: 'database' | 'media' | 'full';
   status: 'running' | 'completed' | 'failed';
   destination: string;

@@ -157,4 +157,16 @@ export class SessionService extends BaseApiService {
   getExportUrl(id: number): Observable<{downloadUrl: string}> {
     return this.get<{downloadUrl: string}>(`${this.apiUrl}/sessions/${id}/get_export_url/`);
   }
+
+  getRunningSessions(): Observable<Session[]> {
+    return this.get<Session[]>(`${this.apiUrl}/sessions/running_sessions/`);
+  }
+
+  getImportedSessions(): Observable<Session[]> {
+    return this.get<Session[]>(`${this.apiUrl}/sessions/imported_sessions/`);
+  }
+
+  addProtocol(sessionId: number, protocolId: number): Observable<{ message: string }> {
+    return this.post<{ message: string }>(`${this.apiUrl}/sessions/${sessionId}/add_protocol/`, { protocolId });
+  }
 }

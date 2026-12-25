@@ -21,6 +21,7 @@ export interface Worker {
 
 export interface QueueStats {
   count: number;
+  error?: string;
   failedCount: number;
   scheduledCount: number;
   startedCount: number;

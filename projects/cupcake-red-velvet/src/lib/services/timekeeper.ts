@@ -21,6 +21,13 @@ export interface TimeKeeperQueryParams {
   ordering?: string;
 }
 
+export interface SessionTimingSummary {
+  sessionId: string;
+  totalTimers: number;
+  totalDurationSeconds: number;
+  totalDurationFormatted: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -130,5 +137,10 @@ export class TimeKeeperService extends BaseApiService {
    */
   getTimeKeepersByTimeRange(startTimeFrom: string, startTimeTo: string): Observable<PaginatedResponse<TimeKeeper>> {
     return this.getTimeKeepers({ startTimeFrom, startTimeTo });
+  }
+
+  getSessionSummary(sessionId: number): Observable<SessionTimingSummary> {
+    return this.get<SessionTimingSummary>(`${this.apiUrl}/time-keepers/session_summary/`,
+      { params: this.buildHttpParams({ sessionId }) });
   }
 }

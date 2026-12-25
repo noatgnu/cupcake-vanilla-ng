@@ -111,4 +111,8 @@ export class StepReagentService extends BaseApiService {
   getScalableReagents(): Observable<PaginatedResponse<StepReagent>> {
     return this.getStepReagents({ scalable: true });
   }
+
+  bulkScaleReagents(stepId: number, scaleFactor: number): Observable<{ message: string }> {
+    return this.post<{ message: string }>(`${this.apiUrl}/step-reagents/bulk_scale_reagents/`, { stepId, scaleFactor });
+  }
 }
