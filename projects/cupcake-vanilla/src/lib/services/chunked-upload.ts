@@ -57,6 +57,9 @@ export class ChunkedUploadService extends BaseApiService {
     if (request.overrideSampleCount !== undefined) {
       formData.append('override_sample_count', request.overrideSampleCount.toString());
     }
+    if (request.importType) {
+      formData.append('import_type', request.importType);
+    }
     if (request.validateOnly !== undefined) {
       formData.append('validate_only', request.validateOnly.toString());
     }
@@ -121,6 +124,9 @@ export class ChunkedUploadService extends BaseApiService {
     if (request?.overrideSampleCount !== undefined) {
       formData.append('override_sample_count', request.overrideSampleCount.toString());
     }
+    if (request?.importType) {
+      formData.append('import_type', request.importType);
+    }
     if (request?.validateOnly !== undefined) {
       formData.append('validate_only', request.validateOnly.toString());
     }
@@ -172,6 +178,9 @@ export class ChunkedUploadService extends BaseApiService {
         if (request.overrideSampleCount !== undefined) {
           formData.append('override_sample_count', request.overrideSampleCount.toString());
         }
+        if (request.importType) {
+          formData.append('import_type', request.importType);
+        }
         if (request.validateOnly !== undefined) {
           formData.append('validate_only', request.validateOnly.toString());
         }
@@ -213,6 +222,7 @@ export class ChunkedUploadService extends BaseApiService {
       createPools?: boolean;
       replaceExisting?: boolean;
       overrideSampleCount?: boolean;
+      importType?: 'user_metadata' | 'staff_metadata' | 'both';
       uploadSessionId?: string;
       validateOnly?: boolean;
       schemaNames?: string[];
@@ -236,6 +246,7 @@ export class ChunkedUploadService extends BaseApiService {
           createPools: options?.createPools,
           replaceExisting: options?.replaceExisting,
           overrideSampleCount: options?.overrideSampleCount,
+          importType: options?.importType,
           validateOnly: options?.validateOnly,
           schemaNames: options?.schemaNames,
           skipOntology: options?.skipOntology,
@@ -259,6 +270,7 @@ export class ChunkedUploadService extends BaseApiService {
               createPools: options?.createPools,
               replaceExisting: options?.replaceExisting,
               overrideSampleCount: options?.overrideSampleCount,
+              importType: options?.importType,
               validateOnly: options?.validateOnly,
               schemaNames: options?.schemaNames,
               skipOntology: options?.skipOntology,
@@ -292,6 +304,7 @@ export class ChunkedUploadService extends BaseApiService {
             createPools: options?.createPools,
             replaceExisting: options?.replaceExisting,
             overrideSampleCount: options?.overrideSampleCount,
+            importType: options?.importType,
             validateOnly: options?.validateOnly,
             schemaNames: options?.schemaNames,
             skipOntology: options?.skipOntology,

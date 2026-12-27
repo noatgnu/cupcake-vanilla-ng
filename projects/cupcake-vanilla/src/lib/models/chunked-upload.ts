@@ -21,6 +21,7 @@ export interface ChunkedUploadRequest {
   createPools?: boolean;
   replaceExisting?: boolean;
   overrideSampleCount?: boolean;
+  importType?: 'user_metadata' | 'staff_metadata' | 'both';
   validateOnly?: boolean;
   schemaNames?: string[];
   skipOntology?: boolean;
@@ -43,6 +44,7 @@ export interface ChunkedUploadCompletionRequest {
   createPools?: boolean;
   replaceExisting?: boolean;
   overrideSampleCount?: boolean;
+  importType?: 'user_metadata' | 'staff_metadata' | 'both';
   validateOnly?: boolean;
   schemaNames?: string[];
   skipOntology?: boolean;
