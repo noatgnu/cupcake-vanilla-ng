@@ -116,6 +116,8 @@ export interface MetadataExportRequest {
   sampleNumber?: number;
   exportFormat?: string;
   labGroupIds?: number[];
+  includeAnnotationTool?: boolean;
+  annotationTool?: string;
 }
 
 export interface BulkExportRequest {
