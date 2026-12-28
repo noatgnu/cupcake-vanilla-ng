@@ -145,6 +145,20 @@
                 <i class="bi bi-download me-1"></i>Export
               </button>
               <div class="dropdown-menu dropdown-menu-end" ngbDropdownMenu>
+                <div class="px-3 py-1" (click)="$event.stopPropagation()">
+                  <div class="form-check form-switch mb-0">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      role="switch"
+                      id="includeAnnotationTool"
+                      [checked]="includeAnnotationTool()"
+                      (change)="setIncludeAnnotationTool($any($event.target).checked)">
+                    <label class="form-check-label small text-nowrap" for="includeAnnotationTool">Name Cupcake in the SDRF</label>
+                  </div>
+                  <div class="small text-muted text-nowrap">Fills comment[sdrf annotation tool]</div>
+                </div>
+                <div class="dropdown-divider"></div>
                 <a class="dropdown-item" href="#" (click)="exportToSdrf('sdrf'); $event.preventDefault()">
                   <i class="bi bi-file-earmark-text me-2"></i>Export as SDRF
                 </a>

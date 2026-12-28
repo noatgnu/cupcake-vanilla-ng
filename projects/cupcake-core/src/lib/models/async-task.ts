@@ -124,6 +124,8 @@ export interface BulkExportRequest {
   metadataTableIds: number[];
   includePools?: boolean;
   validateSdrf?: boolean;
+  includeAnnotationTool?: boolean;
+  annotationTool?: string;
 }
 
 export interface BulkExcelExportRequest extends BulkExportRequest {

@@ -18,7 +18,9 @@ import {
   SamplePoolService,
   ChunkedUploadService,
   MetadataColumnService,
-  OfficialColumnCacheService
+  OfficialColumnCacheService,
+  loadIncludeAnnotationTool,
+  saveIncludeAnnotationTool
 } from '../../services';
 import { ExcelExportOptions } from '../excel-export-modal/excel-export-modal';
 import { MetadataValueEditConfig } from '../metadata-value-edit-modal/metadata-value-edit-modal';
@@ -115,6 +117,7 @@ export class MetadataTableDetails implements OnInit, OnDestroy {
   isLoading = signal(false);
   overrideSampleCount = signal(false);
   applySchemaTemplates = signal(false);
+  includeAnnotationTool = signal(loadIncludeAnnotationTool());
   table = signal<MetadataTable | null>(null);
   tableId = signal<number | null>(null);
   viewMode = signal<'list' | 'table'>('table');
@@ -504,6 +507,11 @@ export class MetadataTableDetails implements OnInit, OnDestroy {
     }
   }
 
+  setIncludeAnnotationTool(include: boolean): void {
+    this.includeAnnotationTool.set(include);
+    saveIncludeAnnotationTool(include);
+  }
+
   exportToSdrf(format: 'sdrf' | 'excel' = 'sdrf'): void {
     const table = this.table();
     if (!table || !table.columns || table.columns.length === 0) {
@@ -571,7 +579,8 @@ export class MetadataTableDetails implements OnInit, OnDestroy {
       metadataColumnIds: columnIds,
       sampleNumber: table.sampleCount,
       exportFormat: 'sdrf',
-      includePools: true
+      includePools: true,
+      includeAnnotationTool: this.includeAnnotationTool()
     }).subscribe({
       next: (response) => {
         this.toastService.success(`SDRF export queued successfully! Task ID: ${response.taskId}`);

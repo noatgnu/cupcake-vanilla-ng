@@ -12,7 +12,7 @@ import {
   LabGroupQueryResponse
 } from '../../shared/models';
 import { User, LabGroupService, MetadataValidationConfig, ConfirmDialogService } from '@noatgnu/cupcake-core';
-import { MetadataTableService, MetadataTableQueryParams } from '@noatgnu/cupcake-vanilla';
+import { MetadataTableService, MetadataTableQueryParams, loadIncludeAnnotationTool, saveIncludeAnnotationTool } from '@noatgnu/cupcake-vanilla';
 import { NavigationState } from '../../shared/services/navigation-state';
 import { ToastService } from '@noatgnu/cupcake-core';
 import { AsyncTaskUIService, MetadataValidationModal, ExcelExportModalComponent, ExcelExportOptions, MetadataTableEditModal, OpenInExcel } from '@noatgnu/cupcake-vanilla';
@@ -63,6 +63,7 @@ export class MetadataTablesComponent implements OnInit, OnDestroy {
   });
 
   isLoading = signal(false);
+  includeAnnotationTool = signal(loadIncludeAnnotationTool());
   selectedLabGroup = signal<LabGroup | null>(null);
   currentPage = signal(1);
   pageSize = signal(12);
@@ -391,6 +392,11 @@ export class MetadataTablesComponent implements OnInit, OnDestroy {
     this.updateSelectAllState();
   }
 
+  setIncludeAnnotationTool(include: boolean): void {
+    this.includeAnnotationTool.set(include);
+    saveIncludeAnnotationTool(include);
+  }
+
   /**
    * Bulk export SDRF files for selected tables
    */
@@ -404,8 +410,9 @@ export class MetadataTablesComponent implements OnInit, OnDestroy {
 
     const request = {
       metadataTableIds: selectedIds,
-      include_pools: true,
-      validate_sdrf: false
+      includePools: true,
+      validateSdrf: false,
+      includeAnnotationTool: this.includeAnnotationTool()
     };
 
     this.asyncTaskService.queueBulkSdrfExport(request).subscribe({
@@ -572,7 +579,8 @@ export class MetadataTablesComponent implements OnInit, OnDestroy {
         metadataColumnIds: columnIds,
         sampleNumber: table.sampleCount,
         exportFormat: 'sdrf',
-        includePools: true
+        includePools: true,
+        includeAnnotationTool: this.includeAnnotationTool()
       }).subscribe({
         next: (response) => {
           this.toastService.success(`SDRF export queued successfully! Task ID: ${response.taskId}`);

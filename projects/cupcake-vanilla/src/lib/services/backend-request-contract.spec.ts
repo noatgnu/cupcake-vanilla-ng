@@ -5,6 +5,8 @@ import { CUPCAKE_CORE_CONFIG, ResourceVisibility } from '@noatgnu/cupcake-core';
 import { MetadataTableService } from './metadata-table';
 import { MetadataTableTemplateService } from './metadata-table-template';
 import { MetadataColumnTemplateService } from './metadata-column-template';
+import { AsyncExportService } from './async-export';
+import { loadIncludeAnnotationTool, saveIncludeAnnotationTool, SDRF_ANNOTATION_TOOL_PREFERENCE } from './sdrf-export-preference';
 
 const API = 'http://localhost:8000/api/v1';
 
@@ -13,6 +15,7 @@ describe('Requests sent to the CUPCAKE Vanilla backend', () => {
   let tables: MetadataTableService;
   let templates: MetadataTableTemplateService;
   let columnTemplates: MetadataColumnTemplateService;
+  let exports: AsyncExportService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -26,6 +29,7 @@ describe('Requests sent to the CUPCAKE Vanilla backend', () => {
     tables = TestBed.inject(MetadataTableService);
     templates = TestBed.inject(MetadataTableTemplateService);
     columnTemplates = TestBed.inject(MetadataColumnTemplateService);
+    exports = TestBed.inject(AsyncExportService);
   });
 
   afterEach(() => httpMock.verify());
@@ -36,6 +40,31 @@ describe('Requests sent to the CUPCAKE Vanilla backend', () => {
     expect(req.request.body).toEqual(body);
     req.flush(response);
   }
+
+  describe('SDRF exports', () => {
+    it('asks for the annotation tool on a single export', () => {
+      exports.sdrfFile({ metadataTableId: 3, includePools: true, includeAnnotationTool: true }).subscribe();
+      expectRequest('POST', '/async-export/sdrf_file/',
+        { metadata_table_id: 3, include_pools: true, include_annotation_tool: true });
+    });
+
+    it('asks for the annotation tool on a bulk export', () => {
+      exports.multipleSdrfFiles({ metadataTableIds: [3, 4], includePools: true, validateSdrf: false, includeAnnotationTool: true })
+        .subscribe();
+      expectRequest('POST', '/async-export/multiple_sdrf_files/',
+        { metadata_table_ids: [3, 4], include_pools: true, validate_sdrf: false, include_annotation_tool: true });
+    });
+
+    it('remembers the annotation tool choice, off until turned on', () => {
+      localStorage.removeItem(SDRF_ANNOTATION_TOOL_PREFERENCE);
+      expect(loadIncludeAnnotationTool()).toBeFalse();
+      saveIncludeAnnotationTool(true);
+      expect(loadIncludeAnnotationTool()).toBeTrue();
+      saveIncludeAnnotationTool(false);
+      expect(loadIncludeAnnotationTool()).toBeFalse();
+      localStorage.removeItem(SDRF_ANNOTATION_TOOL_PREFERENCE);
+    });
+  });
 
   describe('metadata tables', () => {
     it('combines tables column-wise with the source tables and target name', () => {
