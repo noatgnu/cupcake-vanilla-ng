@@ -3,7 +3,7 @@ import { Observable, from, throwError } from 'rxjs';
 import { switchMap, map, tap } from 'rxjs/operators';
 import { BaseApiService } from '@noatgnu/cupcake-core';
 import { ChunkedUploadService } from './chunked-upload';
-import { AsyncTaskCreateResponse, ChunkedImportRequest } from '@noatgnu/cupcake-core';
+import { AsyncTaskCreateResponse } from '@noatgnu/cupcake-core';
 
 export interface ChunkedFileImportRequest {
   file: File;
@@ -224,21 +224,5 @@ export class ChunkedImportService extends BaseApiService {
         }
       });
     });
-  }
-
-  /**
-   * Queue chunked file import task using completed chunked upload
-   * This uses the new backend endpoint that processes already uploaded chunks
-   */
-  processChunkedUpload(request: ChunkedImportRequest): Observable<AsyncTaskCreateResponse> {
-    const payload = {
-      metadataTableId: request.metadataTableId,
-      chunkedUploadId: request.chunkedUploadId,
-      replaceExisting: request.replaceExisting,
-      validateOntologies: request.validateOntologies,
-      createPools: request.createPools
-    };
-
-    return this.post<AsyncTaskCreateResponse>(`${this.apiUrl}/async-import/chunked_file/`, payload);
   }
 }
